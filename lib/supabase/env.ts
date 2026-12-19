@@ -24,16 +24,24 @@ export function checkSupabaseEnv(): EnvProblem[] {
     } catch {
       parsed = null;
     }
-    if (!parsed || parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-      problems.push({
-        name: "NEXT_PUBLIC_SUPABASE_URL",
-        problem: "ist keine gültige Adresse (muss so aussehen: https://xxxx.supabase.co)",
-      });
-    } else if (parsed.pathname !== "/" && parsed.pathname !== "") {
-      problems.push({
-        name: "NEXT_PUBLIC_SUPABASE_URL",
-        problem: "hat etwas hinter .supabase.co (nur https://xxxx.supabase.co eintragen)",
-      });
+    // Nur die Art des Fehlers melden, nie den Wert selbst
+    const scheme = /^([a-z][a-z0-9+.-]*):\/\//i.exec(url)?.[1]?.toLowerCase();
+    let hint: string | null = null;
+    if (/^["']|["']$/.test(url)) hint = "steht in Anführungszeichen – bitte ohne \" eintragen";
+    else if (/\s/.test(url)) hint = "enthält Leerzeichen oder Zeilenumbrüche";
+    else if (scheme === "postgres" || scheme === "postgresql")
+      hint = "enthält die Datenbank-Verbindung (postgresql://…) statt der Project URL";
+    else if (url.startsWith("sb_") || url.startsWith("eyJ")) hint = "enthält einen Schlüssel statt der Adresse";
+    else if (!scheme) hint = "beginnt nicht mit https://";
+    else if (!parsed || (parsed.protocol !== "https:" && parsed.protocol !== "http:"))
+      hint = `beginnt mit ${scheme}:// statt mit https://`;
+    else if (parsed.pathname !== "/" && parsed.pathname !== "")
+      hint = "hat etwas hinter .supabase.co (nur https://xxxx.supabase.co eintragen)";
+    else if (!parsed.hostname.endsWith(".supabase.co"))
+      hint = "endet nicht auf .supabase.co";
+
+    if (hint) {
+      problems.push({ name: "NEXT_PUBLIC_SUPABASE_URL", problem: `${hint} (richtig: https://xxxx.supabase.co)` });
     }
   }
 
