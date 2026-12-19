@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { toLoginEmail } from "@/lib/username";
 
 export interface LoginState {
@@ -16,6 +17,9 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 
   const email = toLoginEmail(input);
   if (!email) return { error: "Benutzername oder Passwort stimmt nicht." };
+
+  // Falsche oder fehlende Zugangsdaten: zur Einrichtungsseite statt Serverfehler
+  if (!isSupabaseConfigured()) redirect("/einrichtung");
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -34,6 +38,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 }
 
 export async function logout() {
+  if (!isSupabaseConfigured()) redirect("/einrichtung");
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/login");
