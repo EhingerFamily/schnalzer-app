@@ -13,12 +13,13 @@ export interface CurrentMember {
 
 type MemberLookup =
   | { status: "ok"; member: CurrentMember }
-  | { status: "logged-out" | "no-profile" | "inactive" };
+  | { status: "logged-out" | "no-profile" | "inactive" }
+  | { status: "error"; code: string };
 
 /**
  * Sucht das Profil des eingeloggten Logins. Unterscheidet „nicht eingeloggt“,
  * „eingeloggt, aber kein Profil“ und „deaktiviert“. Ein Datenbankfehler wird
- * als Fehler geworfen, damit niemand deswegen abgemeldet wird.
+ * mit Fehlercode gemeldet (ohne abzumelden), damit man die Ursache sieht.
  * Wird pro Anfrage nur einmal aus der Datenbank gelesen.
  */
 const lookupMember = cache(async (): Promise<MemberLookup> => {
@@ -35,7 +36,7 @@ const lookupMember = cache(async (): Promise<MemberLookup> => {
 
   if (error) {
     console.error("Profil konnte nicht gelesen werden:", error.code, error.message);
-    throw new Error("Dein Profil konnte gerade nicht geladen werden. Bitte die Seite neu laden.");
+    return { status: "error", code: error.code || "unbekannt" };
   }
   if (!profile) {
     console.error("Kein Profil für eingeloggten Benutzer", userId);
@@ -67,6 +68,7 @@ export async function requireMember(): Promise<CurrentMember> {
   if (result.status === "ok") return result.member;
   if (result.status === "inactive") redirect("/abmelden?grund=inaktiv");
   if (result.status === "no-profile") redirect("/abmelden?grund=profil");
+  if (result.status === "error") redirect(`/login?hinweis=dbfehler&code=${encodeURIComponent(result.code)}`);
   redirect("/login");
 }
 
