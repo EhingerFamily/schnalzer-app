@@ -2,6 +2,22 @@
 
 Kurz festgehalten, warum etwas so gebaut ist. Neueste Einträge oben.
 
+## 2026-12-19 · Phase 3: Verfügbarkeitskalender
+
+**Konkrete Zeitfenster sind die einzige Wahrheit.** Die Terminfindung liest nur `availability`. Regelmäßige Zeiten (`availability_rules`) werden beim Speichern in konkrete Tage umgesetzt (`sync_availability_rule`, bis zum Saisonende), mit `source_rule_id` als Herkunft. Ein Tag, den jemand von Hand ändert, wird von Regeln nicht mehr überschrieben. Eine Regel löschen entfernt nur ihre künftigen Tage.
+
+**Speichern in einem Schritt.** `replace_availability(profil, zeitraum, fenster)` ersetzt alles in einem Zeitraum atomar (Tag speichern, auf andere Tage übernehmen, Woche kopieren, Abwesenheit). Ragt ein altes Fenster hinaus (z. B. eine Urlaubswoche), bleibt der Rest stehen. Alle Funktionen laufen als `security invoker`, RLS gilt also weiter; zusätzlich prüfen sie „nur eigene Daten oder Admin“.
+
+**Eingabe in halben Stunden.** Am Handy tippt man 30-Minuten-Kästchen an (Maus: ziehen). Das Raster läuft von `earliest_start` bis `latest_end` aus den Einstellungen. Feiner als 30 Minuten wäre am Daumen zu fummelig; die Berechnung arbeitet trotzdem mit echten Intervallen.
+
+**„Nicht verfügbar“ nur ganztägig.** Wer an einem Tag Zeiten einträgt, ist außerhalb davon automatisch nicht verfügbar. Ausdrücklich „nicht verfügbar“ gibt es pro Tag oder als Abwesenheit über mehrere Tage, damit man „sagt ab“ von „hat sich nicht gemeldet“ unterscheiden kann.
+
+**Zuletzt aktualisiert.** `profiles.availability_updated_at` wird per Trigger bei jeder Änderung an Zeitfenstern oder Regeln gesetzt, auch beim Löschen.
+
+**Gruppenkalender zeigt nur Möglichkeiten.** Er markiert Zeiträume, in denen genug Schnalzer die volle Trainingsdauer am Stück können, mit und ohne Coach (`lib/availability`, getestet). Die Wochenregel für den Coach, Bewertung und echte Vorschläge kommen in Phase 4.
+
+**Admins tragen für andere ein** (`?fuer=<id>`), z. B. für Mitglieder ohne Smartphone.
+
 ## 2026-12-19 · Phase 2
 
 **Keine Datenbankänderung nötig.** Das Phase-1-Schema reicht. Neue Mitglieder legt die App über die Supabase-Admin-Schnittstelle an (`lib/supabase/admin.ts`, Secret Key, nur in Server-Aktionen nach `requireAdmin()`); der bestehende Trigger erzeugt das Profil.
