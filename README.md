@@ -135,7 +135,6 @@ proxy.ts              Prüft bei jedem Aufruf, ob man eingeloggt ist
 
 ## Audioanalyse (Schnalzer Pro)
 
-Im Ordner [`analyse/`](analyse/) liegt die Python-Software, die Trainingsaufnahmen
-auswertet: Sie erkennt die Knaller, ordnet sie den Schnalzern 1–9 und den Runden
-1–11 zu und zeigt, wer zu früh, zu spät oder zu leise war. Einrichtung und Bedienung:
-[analyse/README.md](analyse/README.md).
+Die Software zur Auswertung von Trainingsaufnahmen (Knaller erkennen, Schnalzer 1–9
+zuordnen, Fehler im Takt finden) hat ein eigenes Repository:
+[EhingerFamily/schnalzer-pro](https://github.com/EhingerFamily/schnalzer-pro).
