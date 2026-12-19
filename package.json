@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "setup-sql": "bash scripts/build-setup-sql.sh"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
