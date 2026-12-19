@@ -2,19 +2,23 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { toLoginEmail } from "@/lib/username";
 
 export interface LoginState {
   error?: string;
 }
 
 export async function login(_prev: LoginState, formData: FormData): Promise<LoginState> {
-  const email = String(formData.get("email") ?? "").trim();
+  const input = String(formData.get("username") ?? "");
   const password = String(formData.get("password") ?? "");
-  if (!email || !password) return { error: "Bitte E-Mail und Passwort eingeben." };
+  if (!input.trim() || !password) return { error: "Bitte Benutzername und Passwort eingeben." };
+
+  const email = toLoginEmail(input);
+  if (!email) return { error: "Benutzername oder Passwort stimmt nicht." };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { error: "E-Mail oder Passwort stimmt nicht." };
+  if (error) return { error: "Benutzername oder Passwort stimmt nicht." };
 
   redirect("/dashboard");
 }

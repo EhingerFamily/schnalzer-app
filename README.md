@@ -16,74 +16,78 @@ Web-App zur Trainingsplanung unserer Schnalzer-Pass: Jedes Mitglied trägt seine
 | Dashboard, Saison, Einstellungen | zeigen echte Daten aus der Datenbank (nur lesen) |
 | Kalender, Verfügbarkeit, Trainings, Statistik | Platzhalter, folgen in Phase 3, 4 und 6 |
 
-## Einrichtung auf deinem Windows-PC
+## Einrichtung ganz im Browser (ohne Installation)
 
-Voraussetzung: Node.js, Git und Visual Studio Code sind installiert (siehe Phase-1-Plan, Schritte 1 bis 4).
+Du brauchst nur einen Browser. Der Code liegt auf GitHub, die Datenbank bei Supabase, die App läuft bei Vercel.
 
-### 1. Projekt holen
+### 1. Supabase-Projekt anlegen
 
-PowerShell öffnen und eingeben:
+1. Auf [supabase.com](https://supabase.com) → **Start your project** → **Continue with GitHub**.
+2. **New project**: Name `schnalzer-app`, Region **Central EU (Frankfurt)**, bei Database Password **Generate a password** klicken und das Passwort im Passwort-Manager speichern.
+3. **Create new project**, ca. 2 Minuten warten.
 
-```powershell
-mkdir C:\Projekte
-cd C:\Projekte
-git clone https://github.com/EhingerFamily/schnalzer-app.git
-cd schnalzer-app
-npm install
-```
+### 2. Datenbank einrichten
 
-### 2. Supabase-Projekt anlegen
+1. Auf GitHub die Datei [`supabase/setup.sql`](supabase/setup.sql) öffnen und rechts oben auf das Symbol **Copy raw file** klicken.
+2. In Supabase links auf **SQL Editor** → **New query**, mit Strg + V einfügen, **Run** klicken.
+3. Falls Supabase vor „destructive operations“ warnt: **Run this query** bestätigen (das betrifft nur die Testdaten).
+4. Unten muss „Success. No rows returned“ stehen.
 
-1. Auf [supabase.com](https://supabase.com) mit GitHub anmelden.
-2. **New project**: Name `schnalzer-app`, Region **Central EU (Frankfurt)**, ein starkes Datenbank-Passwort erzeugen und in deinem Passwort-Manager speichern.
-3. Warten, bis das Projekt bereit ist (ca. 2 Minuten).
+Diese Datei nur **einmal** in einem neuen Projekt ausführen. Spätere Änderungen an der Datenbank kommen als eigene, kleine SQL-Dateien.
 
-### 3. Zugangsdaten eintragen
+### 3. Deinen eigenen Login anlegen
 
-1. In VS Code den Ordner öffnen: in der PowerShell `code .` eingeben.
-2. Die Datei `.env.example` kopieren und die Kopie `.env.local` nennen.
-3. In Supabase links unten auf **Project Settings** → **API Keys** gehen und eintragen:
-   - **Project URL** → bei `NEXT_PUBLIC_SUPABASE_URL=`
-   - **Publishable key** (beginnt mit `sb_publishable_`) → bei `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=`
-   - **Secret key** (beginnt mit `sb_secret_`) → bei `SUPABASE_SECRET_KEY=` (wird erst ab Phase 2 gebraucht)
-4. Speichern. Die Datei `.env.local` wird nie zu GitHub hochgeladen. Schick die Schlüssel niemandem, auch nicht im Chat.
+Angemeldet wird mit **Benutzername und Passwort**. Intern braucht Supabase eine E-Mail-Adresse, darum hängt man an den Benutzernamen `@anthering4.example.com` an. An diese Adresse wird nie eine Mail geschickt.
 
-### 4. Datenbank einrichten
-
-In der PowerShell im Projektordner:
-
-```powershell
-npx supabase login
-npx supabase link --project-ref DEINE-PROJEKT-ID
-npx supabase db push --remote --include-seed
-```
-
-- `login` öffnet den Browser, dort bestätigen.
-- Die Projekt-ID ist der Teil der Project URL vor `.supabase.co`, z. B. bei `https://abcdefgh.supabase.co` ist sie `abcdefgh`.
-- `link` fragt nach dem Datenbank-Passwort aus Schritt 2.
-- `db push` legt alle Tabellen und Regeln an und spielt die Testdaten ein. `--include-seed` kannst du weglassen, wenn du keine Testdaten willst.
-
-### 5. Deinen eigenen Login anlegen
-
-1. In Supabase links auf **Authentication** → **Users** → **Add user** → **Create new user**.
-2. Deine E-Mail-Adresse und ein Passwort eingeben, Haken bei **Auto Confirm User** setzen.
-3. Links auf **SQL Editor**, folgendes einfügen (mit deiner E-Mail und deinem Namen) und **Run** klicken:
+1. In Supabase links **Authentication** → **Users** → **Add user** → **Create new user**.
+2. Bei Email `andi@anthering4.example.com` eintragen (statt `andi` jeden Benutzernamen möglich: Kleinbuchstaben, Ziffern, Punkt), ein Passwort wählen, Haken bei **Auto Confirm User**, **Create user**.
+3. **SQL Editor** → **New query**, einfügen, **Run**:
 
 ```sql
 update public.profiles
 set is_admin = true, display_name = 'Andi'
-where email = 'deine@email.at';
+where email = 'andi@anthering4.example.com';
 ```
 
-Damit bist du Administrator. Ab Phase 2 lädst du die anderen Mitglieder direkt in der App ein.
+In der App meldest du dich dann mit Benutzername `andi` und deinem Passwort an. Eine echte E-Mail-Adresse funktioniert ebenfalls, wenn du lieber die verwendest.
 
-### 6. App starten
+Ohne E-Mail gibt es kein „Passwort vergessen“. Passwörter setzt ein Admin zurück, ab Phase 2 direkt in der App.
 
-```powershell
-npm run dev
+### 4. App bei Vercel veröffentlichen
+
+1. In Supabase **Project Settings** öffnen und diese Werte bereithalten (nur kopieren, niemandem schicken):
+   - **Data API** → **Project URL**
+   - **API Keys** → **Publishable key** (`sb_publishable_…`)
+   - **API Keys** → **Secret key** (`sb_secret_…`)
+2. Auf [vercel.com](https://vercel.com) → **Sign Up** → **Hobby** → **Continue with GitHub**.
+3. **Add New…** → **Project** → bei `schnalzer-app` auf **Import** (falls das Repository fehlt: **Adjust GitHub App Permissions** und `schnalzer-app` freigeben).
+4. **Environment Variables** aufklappen und drei Einträge anlegen:
+
+| Key | Value |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key |
+| `SUPABASE_SECRET_KEY` | Secret key |
+
+5. **Deploy** klicken, ca. 1 Minute warten, dann **Continue to Dashboard** → oben **Visit**. Die Adresse (z. B. `schnalzer-app-xyz.vercel.app`) ist deine App.
+6. Zurück in Supabase: **Authentication** → **URL Configuration** → bei **Site URL** deine Vercel-Adresse eintragen (mit `https://`) und **Save**. Das braucht es später für die Einladungsmails.
+
+Ab jetzt baut Vercel bei jeder Änderung auf GitHub automatisch die neue Version.
+
+### Am Handy installieren
+
+- **iPhone:** Adresse in Safari öffnen → Teilen-Symbol → **Zum Home-Bildschirm**.
+- **Android:** In Chrome öffnen → Menü ⋮ → **App installieren**.
+
+## Für Entwickler: lokal starten
+
+```bash
+npm install
+cp .env.example .env.local   # Werte eintragen
+npm run dev                  # http://localhost:3000
 ```
 
-Dann im Browser [http://localhost:3000](http://localhost:3000) öffnen und mit deiner E-Mail und deinem Passwort anmelden. Beenden mit `Strg + C`.
+Datenbank per CLI statt SQL Editor: `npx supabase link --project-ref <id>` und `npx supabase db push --remote --include-seed`. Nach Änderungen an Migrationen oder Seed `npm run setup-sql` ausführen, damit `supabase/setup.sql` aktuell bleibt.
 
 ## Testdaten
 
@@ -103,6 +107,7 @@ delete from auth.users where email like '%@example.com';
 | `npm test` | Automatische Tests ausführen |
 | `npm run lint` | Code auf typische Fehler prüfen |
 | `npm run build` | Fertige Version bauen (macht Vercel automatisch) |
+| `npm run setup-sql` | `supabase/setup.sql` neu erzeugen |
 
 ## Ordnerstruktur
 
@@ -120,6 +125,7 @@ lib/
 supabase/
   migrations/         Datenbankschema und Sicherheitsregeln als SQL
   seed.sql            Testdaten
+  setup.sql           alles in einer Datei für den SQL Editor (erzeugt)
 docs/decisions.md     Technische Entscheidungen
 proxy.ts              Prüft bei jedem Aufruf, ob man eingeloggt ist
 ```

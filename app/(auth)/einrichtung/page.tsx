@@ -16,16 +16,17 @@ export default function SetupPage() {
       </p>
       <ol className="mt-4 list-decimal space-y-2 pl-5 text-muted">
         <li>
-          Im Projektordner die Datei <code className="text-ink">.env.example</code> kopieren und die Kopie{" "}
-          <code className="text-ink">.env.local</code> nennen.
+          In Supabase unter <span className="text-ink">Project Settings</span> die Project URL und den Publishable Key
+          holen.
         </li>
         <li>
-          In Supabase unter <span className="text-ink">Project Settings → API Keys</span> die Project URL und den
-          Publishable Key holen und in <code className="text-ink">.env.local</code> eintragen.
+          In Vercel unter <span className="text-ink">Settings → Environment Variables</span> eintragen:{" "}
+          <code className="text-ink">NEXT_PUBLIC_SUPABASE_URL</code> und{" "}
+          <code className="text-ink">NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code>.
         </li>
         <li>
-          Die App neu starten: im Terminal <kbd className="text-ink">Strg + C</kbd>, dann{" "}
-          <code className="text-ink">npm run dev</code>.
+          In Vercel unter <span className="text-ink">Deployments</span> beim obersten Eintrag auf{" "}
+          <span className="text-ink">⋯ → Redeploy</span> klicken.
         </li>
       </ol>
       <p className="mt-4 text-muted">Die genaue Anleitung steht in der README.md.</p>

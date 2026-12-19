@@ -8,7 +8,7 @@ export default function LoginPage() {
     <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
       <LoginForm />
       <p className="mt-5 text-center text-sm text-muted">
-        Noch kein Zugang? Ein Administrator schickt dir eine Einladung per E-Mail.
+        Noch kein Zugang oder Passwort vergessen? Melde dich bei einem Administrator.
       </p>
     </div>
   );
