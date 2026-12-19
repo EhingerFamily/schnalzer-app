@@ -9,12 +9,14 @@ export function LoginForm() {
   return (
     <form action={formAction} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-muted">E-Mail</span>
+        <span className="text-sm font-medium text-muted">Benutzername</span>
         <input
-          name="email"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
+          name="username"
+          type="text"
+          autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           required
           className="min-h-12 rounded-xl border border-line bg-surface-2 px-4 text-base text-ink outline-none focus:border-forest-ink"
         />

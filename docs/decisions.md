@@ -2,6 +2,10 @@
 
 Kurz festgehalten, warum etwas so gebaut ist. Neueste Einträge oben.
 
+## 2026-12-19 · Anmeldung mit Benutzername
+
+Auf Andis Wunsch melden sich Mitglieder mit **Benutzername + Passwort** an, ohne E-Mail. Supabase Auth braucht intern eine E-Mail, deshalb wird `sepp` auf `sepp@anthering4.example.com` abgebildet (`lib/username.ts`). `example.com` ist eine reservierte Domain, dort kommt nie Post an. Gibt jemand eine echte Adresse mit `@` ein, wird die direkt verwendet. Folge: kein „Passwort vergessen“ per Mail, ein Admin setzt Passwörter zurück (Phase 2, über den Secret Key). Die Einladung per E-Mail aus dem Phase-1-Plan entfällt; Admins legen Mitglieder in der App an.
+
 ## 2026-12-19 · Phase 1
 
 **Next.js 16 ohne `cacheComponents`.** Fast jede Seite zeigt Daten des eingeloggten Mitglieds und wird pro Anfrage frisch erzeugt. Das Caching-Modell von `cacheComponents` brächte hier kaum Vorteile, aber deutlich mehr Komplexität (Suspense-Grenzen um jeden Login-Zugriff).

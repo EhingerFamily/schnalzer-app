@@ -37,15 +37,21 @@ Diese Datei nur **einmal** in einem neuen Projekt ausführen. Spätere Änderung
 
 ### 3. Deinen eigenen Login anlegen
 
+Angemeldet wird mit **Benutzername und Passwort**. Intern braucht Supabase eine E-Mail-Adresse, darum hängt man an den Benutzernamen `@anthering4.example.com` an. An diese Adresse wird nie eine Mail geschickt.
+
 1. In Supabase links **Authentication** → **Users** → **Add user** → **Create new user**.
-2. E-Mail und Passwort eingeben, Haken bei **Auto Confirm User**, **Create user**.
-3. **SQL Editor** → **New query**, einfügen (mit deiner E-Mail), **Run**:
+2. Bei Email `andi@anthering4.example.com` eintragen (statt `andi` jeden Benutzernamen möglich: Kleinbuchstaben, Ziffern, Punkt), ein Passwort wählen, Haken bei **Auto Confirm User**, **Create user**.
+3. **SQL Editor** → **New query**, einfügen, **Run**:
 
 ```sql
 update public.profiles
 set is_admin = true, display_name = 'Andi'
-where email = 'deine@email.at';
+where email = 'andi@anthering4.example.com';
 ```
+
+In der App meldest du dich dann mit Benutzername `andi` und deinem Passwort an. Eine echte E-Mail-Adresse funktioniert ebenfalls, wenn du lieber die verwendest.
+
+Ohne E-Mail gibt es kein „Passwort vergessen“. Passwörter setzt ein Admin zurück, ab Phase 2 direkt in der App.
 
 ### 4. App bei Vercel veröffentlichen
 
