@@ -36,8 +36,14 @@ export async function updateSession(request: NextRequest) {
   });
 
   // Wichtig: zwischen createServerClient und getClaims keinen weiteren Code einfügen.
-  const { data } = await supabase.auth.getClaims();
-  const loggedIn = Boolean(data?.claims?.sub);
+  let loggedIn = false;
+  try {
+    const { data } = await supabase.auth.getClaims();
+    loggedIn = Boolean(data?.claims?.sub);
+  } catch (error) {
+    // Supabase nicht erreichbar oder Schlüssel ungültig: wie „nicht eingeloggt“ behandeln
+    console.error("Sitzung konnte nicht geprüft werden:", error);
+  }
 
   if (!loggedIn && !isPublic) {
     const url = request.nextUrl.clone();

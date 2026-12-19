@@ -1,35 +1,53 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { connection } from "next/server";
+import Link from "next/link";
+import { checkSupabaseEnv } from "@/lib/supabase/env";
 
 export const metadata: Metadata = { title: "Einrichtung" };
 
-/** Wird angezeigt, solange die Supabase-Zugangsdaten in .env.local fehlen. */
-export default function SetupPage() {
-  if (isSupabaseConfigured()) redirect("/dashboard");
+/** Zeigt, welche Supabase-Einstellung fehlt oder falsch ist (nur Namen, nie Werte). */
+export default async function SetupPage() {
+  await connection(); // bei jedem Aufruf neu prüfen, nicht beim Bauen
+  const problems = checkSupabaseEnv();
+
+  if (problems.length === 0) {
+    return (
+      <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5 text-[15px] leading-relaxed">
+        <h2 className="text-lg font-semibold">Alles eingerichtet</h2>
+        <p className="mt-2 text-muted">Die Verbindung zur Datenbank ist eingetragen.</p>
+        <Link href="/login" className="mt-4 inline-block text-forest-ink underline underline-offset-4">
+          Zur Anmeldung
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5 text-[15px] leading-relaxed">
       <h2 className="text-lg font-semibold">Fast geschafft</h2>
-      <p className="mt-2 text-muted">
-        Die App läuft, aber die Verbindung zur Datenbank fehlt noch. So richtest du sie ein:
-      </p>
+      <p className="mt-2 text-muted">Die App läuft, aber bei der Verbindung zur Datenbank passt noch etwas nicht:</p>
+      <ul className="mt-4 space-y-2">
+        {problems.map((p) => (
+          <li key={p.name + p.problem} className="rounded-xl bg-surface-2 px-3 py-2">
+            <code className="break-all text-ink">{p.name}</code>
+            <span className="text-danger"> {p.problem}</span>
+          </li>
+        ))}
+      </ul>
       <ol className="mt-4 list-decimal space-y-2 pl-5 text-muted">
         <li>
-          In Supabase unter <span className="text-ink">Project Settings</span> die Project URL und den Publishable Key
-          holen.
+          Werte in Supabase unter <span className="text-ink">Project Settings → Data API</span> (Project URL) und{" "}
+          <span className="text-ink">API Keys</span> (Publishable key) kopieren.
         </li>
         <li>
-          In Vercel unter <span className="text-ink">Settings → Environment Variables</span> eintragen:{" "}
-          <code className="text-ink">NEXT_PUBLIC_SUPABASE_URL</code> und{" "}
-          <code className="text-ink">NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code>.
+          In Vercel unter <span className="text-ink">Settings → Environment Variables</span> korrigieren, Haken bei
+          Production und Preview.
         </li>
         <li>
-          In Vercel unter <span className="text-ink">Deployments</span> beim obersten Eintrag auf{" "}
+          In Vercel unter <span className="text-ink">Deployments</span> beim obersten Eintrag{" "}
           <span className="text-ink">⋯ → Redeploy</span> klicken.
         </li>
       </ol>
-      <p className="mt-4 text-muted">Die genaue Anleitung steht in der README.md.</p>
     </div>
   );
 }
