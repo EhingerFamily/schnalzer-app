@@ -9,7 +9,8 @@ export interface LoginState {
 }
 
 export async function login(_prev: LoginState, formData: FormData): Promise<LoginState> {
-  const input = String(formData.get("username") ?? "");
+  // "email" als Rückfall für noch zwischengespeicherte ältere Login-Seiten
+  const input = String(formData.get("username") ?? formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
   if (!input.trim() || !password) return { error: "Bitte Benutzername und Passwort eingeben." };
 
@@ -18,7 +19,16 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { error: "Benutzername oder Passwort stimmt nicht." };
+  if (error) {
+    console.error("Login fehlgeschlagen:", error.code, error.status, error.message);
+    if (error.code === "email_not_confirmed") {
+      return { error: "Dieser Zugang ist noch nicht bestätigt. Ein Administrator muss ihn in Supabase bestätigen." };
+    }
+    if (error.code === "invalid_credentials") {
+      return { error: "Benutzername oder Passwort stimmt nicht." };
+    }
+    return { error: `Anmeldung nicht möglich (${error.code ?? error.status ?? "unbekannt"}). Bitte später erneut versuchen.` };
+  }
 
   redirect("/dashboard");
 }
