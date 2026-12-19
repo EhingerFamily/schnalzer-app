@@ -1,4 +1,4 @@
-# Schnalzer Pro
+# Schnalzer Pro · Audioanalyse
 
 Trainingsanalyse für das Aperschnalzen. Die Software erkennt in einer Aufnahme die
 einzelnen Peitschenknaller, ordnet sie den neun Schnalzern und den elf Runden zu
@@ -14,6 +14,7 @@ Voraussetzung: Python 3.11 oder neuer.
 ```
 python -m venv .venv
 .venv\Scripts\activate          # Windows (Linux/macOS: source .venv/bin/activate)
+cd analyse
 pip install -e .[dev]
 ```
 
@@ -38,7 +39,7 @@ pytest                                         # synthetische Pässe mit bekannt
 SCHNALZER_REF_DIR=/pfad/zu/mp3s pytest         # zusätzlich die Rupertigau-Aufnahmen 2026
 ```
 
-Aufnahmen gehören nicht ins Repository (`.gitignore` schließt Audiodateien aus).
+Aufnahmen gehören nicht ins Repository (`analyse/.gitignore` schließt Audiodateien aus).
 
 ## Aufbau
 
@@ -50,4 +51,4 @@ Aufnahmen gehören nicht ins Repository (`.gitignore` schließt Audiodateien aus
 | `schnalzer/pipeline.py` | Gesamtablauf Datei → Ergebnis |
 | `schnalzer/cli.py` | Kommandozeile |
 
-Details zum Verfahren und zur Kalibrierung: [docs/analyse.md](docs/analyse.md).
+Details zum Verfahren und zur Kalibrierung: [VERFAHREN.md](VERFAHREN.md).

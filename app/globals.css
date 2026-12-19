@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+/*
+ * Designsystem Schnalzer-App
+ * Dunkel, Anthrazit mit dunklem Grün, dezentes Gold als Akzent.
+ * Farben hier ändern, dann ändern sie sich auf allen Seiten.
+ */
+@theme {
+  --color-bg: #15181a;          /* Seitenhintergrund, Anthrazit */
+  --color-surface: #1d2124;     /* Karten */
+  --color-surface-2: #262b2f;   /* hervorgehobene Flächen, Eingabefelder */
+  --color-line: #33393e;        /* Rahmen und Trennlinien */
+  --color-ink: #e9ede9;         /* Haupttext */
+  --color-muted: #9aa59f;       /* Nebentext */
+  --color-forest: #1e5a3a;      /* dunkles Grün für Flächen */
+  --color-forest-ink: #4fbf80;  /* helles Grün für Text, Icons, aktive Elemente */
+  --color-gold: #c9a54a;        /* dezente Akzentfarbe (Veranstaltungen) */
+  --color-danger: #e07065;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 1rem;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--color-bg);
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Platz für die iPhone-Leiste unten, wenn die App vom Home-Bildschirm gestartet wird */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
