@@ -9,7 +9,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 export async function GET(request: NextRequest) {
   const grund = request.nextUrl.searchParams.get("grund");
   const target = new URL("/login", request.url);
-  if (grund === "inaktiv") target.searchParams.set("hinweis", "inaktiv");
+  if (grund === "inaktiv" || grund === "profil") target.searchParams.set("hinweis", grund);
   if (isSupabaseConfigured()) {
     const supabase = await createClient();
     await supabase.auth.signOut();

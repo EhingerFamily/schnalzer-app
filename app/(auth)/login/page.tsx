@@ -13,6 +13,12 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           Dein Zugang ist deaktiviert. Bitte melde dich bei einem Administrator.
         </p>
       ) : null}
+      {hinweis === "profil" ? (
+        <p role="status" className="mb-4 rounded-xl bg-surface-2 p-3 text-sm text-gold">
+          Die Anmeldung hat geklappt, aber zu deinem Zugang gibt es noch kein Mitgliedsprofil. Ein Administrator muss
+          dich als Mitglied anlegen.
+        </p>
+      ) : null}
       <LoginForm />
       <p className="mt-5 text-center text-sm text-muted">
         Noch kein Zugang oder Passwort vergessen? Melde dich bei einem Administrator.
