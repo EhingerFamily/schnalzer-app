@@ -4,7 +4,7 @@ Web-App zur Trainingsplanung unserer Schnalzer-Pass: Jedes Mitglied trägt seine
 
 **Technik:** Next.js 16 · React · TypeScript · Tailwind CSS 4 · Supabase (Datenbank + Login) · Vercel · PWA
 
-## Stand: Phase 1 (Grundgerüst)
+## Stand: Phase 2 (Grundanwendung)
 
 | Bereich | Stand |
 | --- | --- |
@@ -12,8 +12,11 @@ Web-App zur Trainingsplanung unserer Schnalzer-Pass: Jedes Mitglied trägt seine
 | Testdaten: 10 Schnalzer, 1 Coach, Saison 2026/27 | fertig |
 | Saisonberechnung (Ostern → Fasching → Gemeinde-/Preisschnalzen) | fertig, mit Tests |
 | Dunkles Design, Navigation (Handy + PC), 7 Menüpunkte | fertig |
-| Login mit E-Mail und Passwort | Grundfunktion fertig, Einladungen folgen in Phase 2 |
-| Dashboard, Saison, Einstellungen | zeigen echte Daten aus der Datenbank (nur lesen) |
+| Login mit Benutzername und Passwort, „Mein Konto“ (Name, Passwort ändern) | fertig |
+| Mitgliederverwaltung: anlegen, Rollen, Admin, deaktivieren, Passwort zurücksetzen | fertig (braucht `SUPABASE_SECRET_KEY`) |
+| Dashboard mit eigener Verfügbarkeit, Vorschlägen, Admin-Übersicht | fertig |
+| Einstellungen der Gruppe ändern (Admin) | fertig |
+| Logo: Schnalzer-Grafik als Piktogramm und App-Symbol | fertig |
 | Kalender, Verfügbarkeit, Trainings, Statistik | Platzhalter, folgen in Phase 3, 4 und 6 |
 
 ## Einrichtung ganz im Browser (ohne Installation)

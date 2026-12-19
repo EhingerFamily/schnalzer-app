@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { getSupabaseEnv } from "./env";
 
-const PUBLIC_PATHS = ["/login", "/einrichtung"];
+const PUBLIC_PATHS = ["/login", "/einrichtung", "/abmelden"];
 
 /**
  * Läuft vor jeder Seite: erneuert die Login-Sitzung und schickt

@@ -1,10 +1,12 @@
 import "server-only";
 import { cache } from "react";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 export interface CurrentMember {
   id: string;
   displayName: string;
+  email: string | null;
   memberType: "schnalzer" | "coach";
   isAdmin: boolean;
 }
@@ -22,7 +24,7 @@ export const getCurrentMember = cache(async (): Promise<CurrentMember | null> =>
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, display_name, member_type, is_admin, active")
+    .select("id, display_name, email, member_type, is_admin, active")
     .eq("id", userId)
     .maybeSingle();
 
@@ -31,7 +33,27 @@ export const getCurrentMember = cache(async (): Promise<CurrentMember | null> =>
   return {
     id: profile.id,
     displayName: profile.display_name,
+    email: profile.email,
     memberType: profile.member_type,
     isAdmin: profile.is_admin,
   };
 });
+
+/** Für Seiten und Aktionen, die ein aktives Mitglied brauchen. */
+export async function requireMember(): Promise<CurrentMember> {
+  const member = await getCurrentMember();
+  if (!member) redirect("/abmelden?grund=inaktiv");
+  return member;
+}
+
+/** Für Seiten und Aktionen, die nur Administratoren dürfen. */
+export async function requireAdmin(): Promise<CurrentMember> {
+  const member = await requireMember();
+  if (!member.isAdmin) redirect("/dashboard");
+  return member;
+}
+
+/** Vorname für Begrüßungen */
+export function firstName(displayName: string): string {
+  return displayName.trim().split(/\s+/)[0] ?? displayName;
+}

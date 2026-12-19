@@ -28,6 +28,9 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     if (error.code === "email_not_confirmed") {
       return { error: "Dieser Zugang ist noch nicht bestätigt. Ein Administrator muss ihn in Supabase bestätigen." };
     }
+    if (error.code === "user_banned") {
+      return { error: "Dieser Zugang ist deaktiviert. Bitte melde dich bei einem Administrator." };
+    }
     if (error.code === "invalid_credentials") {
       return { error: "Benutzername oder Passwort stimmt nicht." };
     }

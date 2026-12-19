@@ -5,6 +5,8 @@ import {
   FlagIcon,
   HomeIcon,
   SettingsIcon,
+  UserIcon,
+  UsersIcon,
   WhipIcon,
   type IconComponent,
 } from "./icons";
@@ -28,4 +30,10 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/saison", label: "Saison", short: "Saison", icon: FlagIcon, mobile: false },
   { href: "/statistik", label: "Statistik", short: "Statistik", icon: ChartIcon, mobile: false },
   { href: "/einstellungen", label: "Einstellungen", short: "Einstellungen", icon: SettingsIcon, mobile: false },
+];
+
+/** Zusätzliche Punkte: am PC unten in der Seitenleiste, am Handy unter „Mehr“ */
+export const EXTRA_ITEMS: NavItem[] = [
+  { href: "/mitglieder", label: "Mitglieder", short: "Mitglieder", icon: UsersIcon, mobile: false },
+  { href: "/konto", label: "Mein Konto", short: "Konto", icon: UserIcon, mobile: false },
 ];

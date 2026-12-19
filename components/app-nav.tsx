@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MoreIcon } from "./icons";
-import { NAV_ITEMS } from "./nav-items";
+import { EXTRA_ITEMS, NAV_ITEMS, type NavItem } from "./nav-items";
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -11,10 +11,20 @@ function isActive(pathname: string, href: string) {
 
 /** Seitenleiste am PC / Tablet */
 export function SideNav() {
-  const pathname = usePathname();
   return (
     <nav aria-label="Hauptmenü" className="flex flex-col gap-1">
-      {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+      <NavLinks items={NAV_ITEMS} />
+      <div className="my-3 border-t border-line" />
+      <NavLinks items={EXTRA_ITEMS} />
+    </nav>
+  );
+}
+
+function NavLinks({ items }: { items: NavItem[] }) {
+  const pathname = usePathname();
+  return (
+    <>
+      {items.map(({ href, label, icon: Icon }) => {
         const active = isActive(pathname, href);
         return (
           <Link
@@ -30,7 +40,7 @@ export function SideNav() {
           </Link>
         );
       })}
-    </nav>
+    </>
   );
 }
 
@@ -39,7 +49,8 @@ export function BottomNav() {
   const pathname = usePathname();
   const mainItems = NAV_ITEMS.filter((i) => i.mobile);
   const moreActive =
-    isActive(pathname, "/mehr") || NAV_ITEMS.some((i) => !i.mobile && isActive(pathname, i.href));
+    isActive(pathname, "/mehr") ||
+    [...NAV_ITEMS, ...EXTRA_ITEMS].some((i) => !i.mobile && isActive(pathname, i.href));
 
   const items = [
     ...mainItems.map((i) => ({ href: i.href, short: i.short, icon: i.icon, active: isActive(pathname, i.href) })),
