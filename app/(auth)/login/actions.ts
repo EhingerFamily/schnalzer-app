@@ -9,7 +9,8 @@ export interface LoginState {
 }
 
 export async function login(_prev: LoginState, formData: FormData): Promise<LoginState> {
-  const input = String(formData.get("username") ?? "");
+  // "email" als Rückfall für noch zwischengespeicherte ältere Login-Seiten
+  const input = String(formData.get("username") ?? formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
   if (!input.trim() || !password) return { error: "Bitte Benutzername und Passwort eingeben." };
 
