@@ -82,3 +82,37 @@ export const ChevronRightIcon: IconComponent = (p) => (
     <path d="m9 6 6 6-6 6" />
   </Icon>
 );
+
+export const UsersIcon: IconComponent = (p) => (
+  <Icon {...p}>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5" />
+    <path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.5 3.5 5.2" />
+  </Icon>
+);
+
+export const UserIcon: IconComponent = (p) => (
+  <Icon {...p}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21c.6-4 3.8-6.5 8-6.5s7.4 2.5 8 6.5" />
+  </Icon>
+);
+
+export const PlusIcon: IconComponent = (p) => (
+  <Icon {...p}>
+    <path d="M12 5v14M5 12h14" />
+  </Icon>
+);
+
+export const ChevronLeftIcon: IconComponent = (p) => (
+  <Icon {...p}>
+    <path d="m15 6-6 6 6 6" />
+  </Icon>
+);
+
+export const AlertIcon: IconComponent = (p) => (
+  <Icon {...p}>
+    <path d="M12 3 2 20h20L12 3Z" />
+    <path d="M12 10v4M12 17h.01" />
+  </Icon>
+);

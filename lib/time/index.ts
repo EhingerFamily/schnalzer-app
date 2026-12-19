@@ -27,3 +27,21 @@ export function todayInVienna(now: Date = new Date()): string {
 export function formatDay(date: string, pattern = "EEE, d. MMMM yyyy"): string {
   return formatVienna(viennaToUtc(date, "12:00"), pattern).replace("Januar", "Jänner");
 }
+
+/** Kalendertag ("YYYY-MM-DD") plus n Tage */
+export function addDays(date: string, days: number): string {
+  const d = new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Montag der Kalenderwoche (ISO, Montag bis Sonntag), zu der der Tag gehört */
+export function mondayOf(date: string): string {
+  const isoDow = ((new Date(`${date}T12:00:00Z`).getUTCDay() + 6) % 7) + 1; // 1 = Montag
+  return addDays(date, 1 - isoDow);
+}
+
+/** Beginn und Ende einer Woche als echte Zeitpunkte (Montag 00:00 bis nächster Montag 00:00, Wiener Zeit) */
+export function weekRange(monday: string): { start: Date; end: Date } {
+  return { start: viennaToUtc(monday, "00:00"), end: viennaToUtc(addDays(monday, 7), "00:00") };
+}

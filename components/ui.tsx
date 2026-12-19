@@ -1,12 +1,85 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
+import { ChevronLeftIcon } from "./icons";
 
-/** Überschrift einer Seite */
-export function PageHeader({ title, subtitle }: { title: string; subtitle?: ReactNode }) {
+/** Überschrift einer Seite, optional mit Zurück-Link und Schaltfläche rechts */
+export function PageHeader({
+  title,
+  subtitle,
+  back,
+  action,
+}: {
+  title: string;
+  subtitle?: ReactNode;
+  back?: { href: string; label: string };
+  action?: ReactNode;
+}) {
   return (
     <header className="mb-5">
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-      {subtitle ? <p className="mt-1 text-[15px] text-muted">{subtitle}</p> : null}
+      {back ? (
+        <Link
+          href={back.href}
+          className="-ml-1 mb-2 inline-flex min-h-10 items-center gap-1 text-[15px] text-forest-ink"
+        >
+          <ChevronLeftIcon className="size-5" />
+          {back.label}
+        </Link>
+      ) : null}
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          {subtitle ? <p className="mt-1 text-[15px] text-muted">{subtitle}</p> : null}
+        </div>
+        {action}
+      </div>
     </header>
+  );
+}
+
+/** Rundes Kürzel aus dem Namen, z. B. „FH“ für Florian Huber */
+export function Avatar({ name, size = "md", tone = "default" }: { name: string; size?: "sm" | "md"; tone?: "default" | "coach" | "muted" }) {
+  const initials = name
+    .trim()
+    .split(/\s+/)
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+  const sizes = size === "sm" ? "size-8 text-xs" : "size-10 text-sm";
+  const tones = {
+    default: "bg-surface-2 text-ink",
+    coach: "bg-forest text-ink",
+    muted: "bg-surface-2 text-muted",
+  }[tone];
+  return (
+    <span aria-hidden="true" className={`inline-flex shrink-0 items-center justify-center rounded-full font-semibold ${sizes} ${tones}`}>
+      {initials}
+    </span>
+  );
+}
+
+/** Kleines Etikett, z. B. „Coach“ oder „Admin“ */
+export function Badge({ children, tone = "default" }: { children: ReactNode; tone?: "default" | "green" | "gold" | "danger" }) {
+  const tones = {
+    default: "bg-surface-2 text-muted",
+    green: "bg-forest text-ink",
+    gold: "bg-surface-2 text-gold",
+    danger: "bg-danger/15 text-danger",
+  }[tone];
+  return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${tones}`}>{children}</span>;
+}
+
+/** Hinweisbox, z. B. wenn etwas noch eingerichtet werden muss */
+export function Notice({ children, tone = "gold" }: { children: ReactNode; tone?: "gold" | "danger" }) {
+  return (
+    <div
+      role="status"
+      className={`rounded-[var(--radius-card)] border p-4 text-[15px] leading-relaxed ${
+        tone === "danger" ? "border-danger/40 bg-danger/10" : "border-gold/40 bg-gold/10"
+      }`}
+    >
+      {children}
+    </div>
   );
 }
 

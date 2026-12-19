@@ -3,9 +3,16 @@ import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Anmelden" };
 
-export default function LoginPage() {
+export default async function LoginPage({ searchParams }: PageProps<"/login">) {
+  const { hinweis } = await searchParams;
+
   return (
     <div className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
+      {hinweis === "inaktiv" ? (
+        <p role="status" className="mb-4 rounded-xl bg-surface-2 p-3 text-sm text-gold">
+          Dein Zugang ist deaktiviert. Bitte melde dich bei einem Administrator.
+        </p>
+      ) : null}
       <LoginForm />
       <p className="mt-5 text-center text-sm text-muted">
         Noch kein Zugang oder Passwort vergessen? Melde dich bei einem Administrator.
