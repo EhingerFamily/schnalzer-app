@@ -5,7 +5,7 @@ import { addDays, mondayOf, todayInVienna, weekRange } from "@/lib/time";
 
 /**
  * Daten für das Dashboard: Verfügbarkeitsstand pro Mitglied und Woche,
- * offene Trainingsvorschläge. Betrachtet werden die aktuelle und die
+ * Trainingsvorschläge kommen aus lib/scheduling. Betrachtet werden die aktuelle und die
  * nächste Kalenderwoche (Montag bis Sonntag, Wiener Zeit).
  */
 
@@ -70,36 +70,6 @@ export async function getAvailabilityOverview(weeks: PlanningWeek[]): Promise<Ma
     });
   }
   return result;
-}
-
-export interface SuggestionRow {
-  id: string;
-  start: Date;
-  end: Date;
-  weekStart: string;
-  schnalzerCount: number;
-  coachAvailable: boolean;
-  score: number;
-}
-
-export async function getOpenSuggestions(): Promise<SuggestionRow[]> {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("training_suggestions")
-    .select("id, period, week_start, schnalzer_count, coach_available, score")
-    .eq("status", "open")
-    .order("period", { ascending: true });
-  const now = Date.now();
-  return (data ?? [])
-    .map((s) => ({
-      id: s.id,
-      ...parseRange(s.period),
-      weekStart: s.week_start,
-      schnalzerCount: s.schnalzer_count,
-      coachAvailable: s.coach_available,
-      score: Number(s.score),
-    }))
-    .filter((s) => s.start.getTime() > now);
 }
 
 export async function countTrainingsInSeason(seasonStart: string, seasonEnd: string) {

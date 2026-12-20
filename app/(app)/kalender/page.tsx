@@ -189,8 +189,12 @@ export default async function KalenderPage({ searchParams }: PageProps<"/kalende
           />
         ) : null}
         <p className="px-1 text-sm text-muted">
-          Zeigt, wann genug Schnalzer für {durationMin} Minuten am Stück können. Die eigentlichen Trainingsvorschläge
-          kommen im nächsten Schritt.
+          Zeigt, wann genug Schnalzer für {durationMin} Minuten am Stück können. Konkrete Vorschläge und bestätigte
+          Trainings findest du unter{" "}
+          <Link href={view === "woche" ? `/trainings?woche=${monday}` : "/trainings"} className="text-forest-ink underline underline-offset-2">
+            Trainings
+          </Link>
+          .
         </p>
       </div>
     </>
