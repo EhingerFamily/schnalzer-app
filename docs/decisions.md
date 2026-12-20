@@ -2,6 +2,18 @@
 
 Kurz festgehalten, warum etwas so gebaut ist. Neueste Einträge oben.
 
+## 2026-12-20 · Phase 5: Saison und Veranstaltungen
+
+**Keine Datenbankänderung nötig.** Tabellen `seasons` und `events`, die RLS-Regeln („nur Admins verwalten“) und `create_season(jahr)` gibt es seit Phase 1. Phase 5 baut die Oberfläche darauf.
+
+**Feste Termine werden berechnet, bleiben aber änderbar.** Silvester-, Gemeinde- und Preisschnalzen legt `create_season` automatisch an. Admins können Datum, Uhrzeit (statt „ganztägig“), Ort und Notiz ändern, z. B. sobald die Uhrzeit des Preisschnalzens bekannt ist. Die Seite zeigt dann „Berechnet wäre …“. Löschen geht nur beim Gaudischnalzen, die festen Termine gehören zu jeder Saison.
+
+**Gaudischnalzen** legt ein Admin unter Saison → „+ Gaudi“ an, beliebig viele pro Saison. Die Saison ergibt sich aus dem Datum (bis zum Preisschnalzen die laufende, danach die nächste); fehlt sie, wird sie mit angelegt.
+
+**Neue Saison.** Admins legen die laufende und die nächste Saison per Knopf an. Die Vorschau der kommenden drei Saisonen rechnet direkt aus dem Ostertermin.
+
+**Training am Veranstaltungstag.** Vorschläge gibt es an Veranstaltungstagen weiterhin keine (Phase 4). Ist an dem Tag schon ein Training bestätigt, warnt die App beim Speichern und auf der Veranstaltungsseite, sagt es aber nicht selbst ab. Das entscheidet Coach oder Admin.
+
 ## 2026-12-20 · Phase 4: Terminvorschläge
 
 **Vorschläge werden live berechnet, nicht gespeichert.** Jeder Aufruf von „Trainings“ oder dem Dashboard rechnet die Vorschläge serverseitig frisch aus `availability`, Veranstaltungen und bestätigten Trainings (`lib/scheduling`, reine Funktion mit Tests). So sind sie nie veraltet und es braucht keine Datenbankänderung. Die Tabelle `training_suggestions` bleibt vorerst leer; sie wird erst gebraucht, wenn Phase 6 bei neuen Vorschlägen benachrichtigt.

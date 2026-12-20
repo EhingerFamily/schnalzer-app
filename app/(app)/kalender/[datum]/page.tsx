@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DayMarks, HourScale, Legend, SlotBar, slotTone, type SlotTone } from "@/components/calendar";
+import { eventTime } from "@/components/event";
+import { ChevronRightIcon } from "@/components/icons";
 import { Avatar, Card, PageHeader } from "@/components/ui";
 import { dayCoverage, dayEntry, formatWindow, gridSlots, onDay, possibleWindows } from "@/lib/availability";
 import { getActiveMembers, getAvailabilityRows, getCalendarItems, getPlanningSettings } from "@/lib/availability/queries";
@@ -56,7 +58,20 @@ export default async function KalenderTagPage({ params }: PageProps<"/kalender/[
         }
       />
       <div className="flex flex-col gap-4">
-        <DayMarks events={events} trainings={onDay(items.trainings, datum)} />
+        <DayMarks events={[]} trainings={onDay(items.trainings, datum)} />
+        {events.map((e) => (
+          <Link
+            key={e.id}
+            href={`/saison/${e.id}`}
+            className="flex min-h-14 items-center justify-between gap-3 rounded-[var(--radius-card)] border border-gold/40 bg-gold/10 px-4 py-3"
+          >
+            <span>
+              <span className="block text-[17px] font-semibold text-gold">{e.title}</span>
+              <span className="block text-sm text-muted">{eventTime(e)}</span>
+            </span>
+            <ChevronRightIcon className="size-5 shrink-0 text-muted" />
+          </Link>
+        ))}
 
         <Card title={`Mögliche Zeiten (${durationMin} Min., ab ${minSchnalzer} Schnalzern)`}>
           {events.length > 0 ? (

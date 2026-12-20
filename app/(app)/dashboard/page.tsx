@@ -18,7 +18,7 @@ import { SuggestionLine } from "@/components/training";
 import { sortForDisplay, type WeekPlan } from "@/lib/scheduling";
 import { getWeekPlans } from "@/lib/scheduling/queries";
 import { getActiveMembers } from "@/lib/availability/queries";
-import { seasonDates, seasonStartYearFor, type IsoDate } from "@/lib/season";
+import { relativeDays, seasonDates, seasonStartYearFor, type IsoDate } from "@/lib/season";
 import { addDays, formatDay, formatVienna, todayInVienna } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -152,13 +152,15 @@ export default async function DashboardPage() {
 
         <Card title="Nächste Veranstaltung">
           {nextEvent ? (
-            <>
+            <Link href={`/saison/${nextEvent.id}`} className="block">
               <p className="text-xl font-semibold text-gold">{nextEvent.title}</p>
               <p className="mt-1 text-[15px] text-muted">
                 {jaenner(formatVienna(nextEvent.start, "EEEE, d. MMMM"))}
                 {nextEvent.allDay ? "" : ` · ${formatVienna(nextEvent.start, "HH:mm")} Uhr`}
+                {` · ${relativeDays(today, formatVienna(nextEvent.start, "yyyy-MM-dd"))}`}
               </p>
-            </>
+              {nextEvent.location ? <p className="text-sm text-muted">{nextEvent.location}</p> : null}
+            </Link>
           ) : (
             <p className="text-[15px] text-muted">Keine Veranstaltung eingetragen.</p>
           )}
