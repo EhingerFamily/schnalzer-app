@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { easterSunday, faschingssonntag, seasonDates, seasonStartYearFor } from "./index";
+import { calculatedEventDay, easterSunday, faschingssonntag, relativeDays, seasonDates, seasonPhase, seasonStartYearFor } from "./index";
+import { eventPeriod, toRange } from "./event-input";
 
 describe("easterSunday", () => {
   it.each([
@@ -68,5 +69,68 @@ describe("seasonStartYearFor", () => {
     expect(seasonStartYearFor("2027-01-15")).toBe(2026);
     expect(seasonStartYearFor("2027-01-31")).toBe(2026);
     expect(seasonStartYearFor("2027-02-01")).toBe(2027);
+  });
+});
+
+describe("seasonPhase", () => {
+  const s = { starts_on: "2026-12-26", ends_on: "2027-01-31" };
+  it("vor der Saison", () => {
+    expect(seasonPhase(s, "2026-12-20")).toEqual({ kind: "before", daysToStart: 6 });
+  });
+  it("am ersten Tag", () => {
+    expect(seasonPhase(s, "2026-12-26")).toEqual({ kind: "running", day: 1, totalDays: 37, daysToEnd: 36 });
+  });
+  it("am Preisschnalzen", () => {
+    expect(seasonPhase(s, "2027-01-31")).toEqual({ kind: "running", day: 37, totalDays: 37, daysToEnd: 0 });
+  });
+  it("danach", () => {
+    expect(seasonPhase(s, "2027-02-02")).toEqual({ kind: "over", daysSinceEnd: 2 });
+  });
+});
+
+describe("calculatedEventDay", () => {
+  it("liefert die festen Termine der Saison 2026/27", () => {
+    expect(calculatedEventDay(2026, "silvester")).toBe("2026-12-31");
+    expect(calculatedEventDay(2026, "gemeinde")).toBe("2027-01-24");
+    expect(calculatedEventDay(2026, "preis")).toBe("2027-01-31");
+    expect(calculatedEventDay(2026, "gaudi")).toBeNull();
+  });
+});
+
+describe("relativeDays", () => {
+  it.each([
+    ["2026-12-20", "heute"],
+    ["2026-12-21", "morgen"],
+    ["2026-12-19", "gestern"],
+    ["2026-12-31", "in 11 Tagen"],
+    ["2026-12-10", "vor 10 Tagen"],
+  ])("%s → %s", (day, text) => {
+    expect(relativeDays("2026-12-20", day)).toBe(text);
+  });
+});
+
+describe("eventPeriod", () => {
+  it("ganztägig über die Zeitumstellung hinweg korrekt (Winterzeit)", () => {
+    const p = eventPeriod({ date: "2027-01-24", allDay: true, start: "", end: "" });
+    expect(p).toEqual({ start: new Date("2027-01-23T23:00:00Z"), end: new Date("2027-01-24T23:00:00Z") });
+  });
+  it("mit Uhrzeit in Wiener Zeit", () => {
+    const p = eventPeriod({ date: "2027-01-16", allDay: false, start: "14:00", end: "17:00" });
+    expect(p).toEqual({ start: new Date("2027-01-16T13:00:00Z"), end: new Date("2027-01-16T16:00:00Z") });
+  });
+  it("Sommerzeit wird berücksichtigt", () => {
+    const p = eventPeriod({ date: "2027-07-01", allDay: false, start: "14:00", end: "15:00" });
+    expect(p).toEqual({ start: new Date("2027-07-01T12:00:00Z"), end: new Date("2027-07-01T13:00:00Z") });
+  });
+  it("Ende vor Beginn ist ein Fehler", () => {
+    expect(eventPeriod({ date: "2027-01-16", allDay: false, start: "17:00", end: "14:00" })).toHaveProperty("error");
+  });
+  it("ungültiges Datum ist ein Fehler", () => {
+    expect(eventPeriod({ date: "16.01.2027", allDay: true, start: "", end: "" })).toHaveProperty("error");
+  });
+  it("toRange schreibt ein halboffenes Intervall", () => {
+    expect(toRange({ start: new Date("2027-01-16T13:00:00Z"), end: new Date("2027-01-16T16:00:00Z") })).toBe(
+      "[2027-01-16T13:00:00.000Z,2027-01-16T16:00:00.000Z)",
+    );
   });
 });

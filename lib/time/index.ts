@@ -25,7 +25,7 @@ export function todayInVienna(now: Date = new Date()): string {
 
 /** Formatiert einen Kalendertag ("YYYY-MM-DD") z. B. als "So., 24. Jänner 2027". */
 export function formatDay(date: string, pattern = "EEE, d. MMMM yyyy"): string {
-  return formatVienna(viennaToUtc(date, "12:00"), pattern).replace("Januar", "Jänner");
+  return formatVienna(viennaToUtc(date, "12:00"), pattern).replace("Januar", "Jänner").replace("Jan.", "Jän.");
 }
 
 /** Kalendertag ("YYYY-MM-DD") plus n Tage */

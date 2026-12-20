@@ -99,3 +99,53 @@ export function seasonStartYearFor(date: IsoDate): number {
   const previous = seasonDates(year - 1);
   return date <= previous.seasonEnd ? year - 1 : year;
 }
+
+/** Tage zwischen zwei Kalendertagen (positiv, wenn `to` später ist). */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000);
+}
+
+export type SeasonPhase =
+  | { kind: "before"; daysToStart: number }
+  | { kind: "running"; day: number; totalDays: number; daysToEnd: number }
+  | { kind: "over"; daysSinceEnd: number };
+
+/** Wo steht eine Saison an einem Tag? Saisonbeginn und Preisschnalzen zählen beide als Saisontage. */
+export function seasonPhase(season: { starts_on: string; ends_on: string }, today: string): SeasonPhase {
+  if (today < season.starts_on) return { kind: "before", daysToStart: daysBetween(today, season.starts_on) };
+  if (today > season.ends_on) return { kind: "over", daysSinceEnd: daysBetween(season.ends_on, today) };
+  return {
+    kind: "running",
+    day: daysBetween(season.starts_on, today) + 1,
+    totalDays: daysBetween(season.starts_on, season.ends_on) + 1,
+    daysToEnd: daysBetween(today, season.ends_on),
+  };
+}
+
+export type EventType = "silvester" | "gemeinde" | "preis" | "gaudi";
+
+/** Bezeichnungen der Veranstaltungsarten */
+export const EVENT_TYPES: Record<EventType, { title: string; short: string; rule: string }> = {
+  silvester: { title: "Silvesterschnalzen", short: "Silvester", rule: "Jedes Jahr am 31. Dezember um 15:00 Uhr." },
+  gemeinde: { title: "Gemeindeschnalzen", short: "Gemeinde", rule: "Eine Woche vor dem Preisschnalzen." },
+  preis: { title: "Preisschnalzen", short: "Preis", rule: "Sonntag vor dem Faschingssonntag." },
+  gaudi: { title: "Gaudischnalzen", short: "Gaudi", rule: "Wird individuell vereinbart." },
+};
+
+/** Automatisch berechneter Tag einer festen Veranstaltung (Gaudischnalzen hat keinen). */
+export function calculatedEventDay(startYear: number, type: EventType): IsoDate | null {
+  const s = seasonDates(startYear);
+  if (type === "silvester") return s.silvester;
+  if (type === "gemeinde") return s.gemeindeschnalzen;
+  if (type === "preis") return s.preisschnalzen;
+  return null;
+}
+
+/** „heute“, „morgen“, „in 5 Tagen“, „vor 3 Tagen“ */
+export function relativeDays(today: string, day: string): string {
+  const d = daysBetween(today, day);
+  if (d === 0) return "heute";
+  if (d === 1) return "morgen";
+  if (d === -1) return "gestern";
+  return d > 0 ? `in ${d} Tagen` : `vor ${-d} Tagen`;
+}
