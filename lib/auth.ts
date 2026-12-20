@@ -79,6 +79,11 @@ export async function requireAdmin(): Promise<CurrentMember> {
   return member;
 }
 
+/** Coach und Admins bestätigen, ändern und sagen Trainings ab */
+export function canManageTrainings(member: CurrentMember): boolean {
+  return member.isAdmin || member.memberType === "coach";
+}
+
 /** Vorname für Begrüßungen */
 export function firstName(displayName: string): string {
   return displayName.trim().split(/\s+/)[0] ?? displayName;

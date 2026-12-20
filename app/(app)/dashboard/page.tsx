@@ -7,15 +7,17 @@ import { firstName, requireMember } from "@/lib/auth";
 import {
   countTrainingsInSeason,
   getAvailabilityOverview,
-  getOpenSuggestions,
   planningWeeks,
   type MemberAvailability,
   type PlanningWeek,
-  type SuggestionRow,
   type WeekStatus,
 } from "@/lib/dashboard";
 import { getAnnouncements, getNextTraining, getUpcomingEvents } from "@/lib/data";
 import { listMembers } from "@/lib/members";
+import { SuggestionLine } from "@/components/training";
+import { sortForDisplay, type WeekPlan } from "@/lib/scheduling";
+import { getWeekPlans } from "@/lib/scheduling/queries";
+import { getActiveMembers } from "@/lib/availability/queries";
 import { seasonDates, seasonStartYearFor, type IsoDate } from "@/lib/season";
 import { addDays, formatDay, formatVienna, todayInVienna } from "@/lib/time";
 
@@ -55,32 +57,19 @@ function Stat({ value, label, tone = "default" }: { value: ReactNode; label: str
   );
 }
 
-function SuggestionItem({ s }: { s: SuggestionRow }) {
-  return (
-    <li className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-      <div className="min-w-0">
-        <p className="font-medium">{jaenner(formatVienna(s.start, "EEEE, d. MMMM"))}</p>
-        <p className="text-sm text-muted">
-          {formatVienna(s.start, "HH:mm")}–{formatVienna(s.end, "HH:mm")} Uhr · {s.schnalzerCount} Schnalzer
-        </p>
-      </div>
-      {s.coachAvailable ? <Badge tone="green">mit Coach</Badge> : <Badge tone="gold">ohne Coach</Badge>}
-    </li>
-  );
-}
-
 export default async function DashboardPage() {
   const me = await requireMember();
   const weeks = planningWeeks();
   const today = todayInVienna() as IsoDate;
   const season = seasonDates(seasonStartYearFor(today));
 
-  const [nextTraining, events, announcements, overview, suggestions, members, trainingCount] = await Promise.all([
+  const [nextTraining, events, announcements, overview, plans, activeMembers, members, trainingCount] = await Promise.all([
     getNextTraining(),
     getUpcomingEvents(1),
     getAnnouncements(),
     getAvailabilityOverview(weeks),
-    getOpenSuggestions(),
+    getWeekPlans(weeks.map((w) => w.monday)),
+    getActiveMembers(),
     me.isAdmin ? listMembers() : Promise.resolve([]),
     me.isAdmin ? countTrainingsInSeason(season.seasonStart, season.seasonEnd) : Promise.resolve(null),
   ]);
@@ -89,6 +78,11 @@ export default async function DashboardPage() {
   const seasonOver = today > season.seasonEnd;
   const nextEvent = events[0];
   const mine: MemberAvailability | undefined = overview.get(me.id);
+  const totalSchnalzer = activeMembers.filter((m) => m.memberType === "schnalzer").length;
+  // Empfohlene Termine der nächsten zwei Wochen, danach die übrigen
+  const suggestions = plans.flatMap((p) => sortForDisplay(p.suggestions));
+  const shown = [...suggestions.filter((s) => s.recommended), ...suggestions.filter((s) => !s.recommended)].slice(0, 3)
+    .sort((a, b) => a.start.getTime() - b.start.getTime());
   const missingWeeks = weeks.filter((_, i) => !mine?.weeks[i]?.entered).length;
 
   return (
@@ -144,13 +138,13 @@ export default async function DashboardPage() {
       <div className="grid gap-4 sm:grid-cols-2">
         <Card title="Nächstes Training">
           {nextTraining ? (
-            <>
+            <Link href={`/trainings/${nextTraining.id}`} className="block active:opacity-80">
               <p className="text-xl font-semibold">{jaenner(formatVienna(nextTraining.start, "EEEE, d. MMMM"))}</p>
               <p className="mt-1 text-[15px] text-muted">
                 {formatVienna(nextTraining.start, "HH:mm")}–{formatVienna(nextTraining.end, "HH:mm")} Uhr
                 {nextTraining.with_coach ? " · mit Coach" : " · ohne Coach"}
               </p>
-            </>
+            </Link>
           ) : (
             <p className="text-[15px] text-muted">Noch kein Training bestätigt.</p>
           )}
@@ -174,21 +168,22 @@ export default async function DashboardPage() {
       <Card
         title="Trainingsvorschläge"
         action={
-          suggestions.length > 3 ? (
+          suggestions.length > 0 ? (
             <Link href="/trainings" className="text-sm font-medium text-forest-ink">
-              Alle {suggestions.length}
+              {suggestions.length > 3 ? `Alle ${suggestions.length}` : "Öffnen"}
             </Link>
           ) : null
         }
       >
         {suggestions.length === 0 ? (
           <p className="text-[15px] text-muted">
-            Noch keine Vorschläge. Sobald alle ihre Zeiten eingetragen haben, rechnet die App passende Termine aus.
+            Für diese und nächste Woche geht noch kein Termin. Sobald genug Zeiten eingetragen sind, rechnet die App
+            passende Termine aus.
           </p>
         ) : (
-          <ul className="flex flex-col divide-y divide-line">
-            {suggestions.slice(0, 3).map((s) => (
-              <SuggestionItem key={s.id} s={s} />
+          <ul className="-my-3 flex flex-col divide-y divide-line">
+            {shown.map((s) => (
+              <SuggestionLine key={s.id} s={s} total={totalSchnalzer} />
             ))}
           </ul>
         )}
@@ -217,7 +212,7 @@ export default async function DashboardPage() {
           weeks={weeks}
           overview={overview}
           members={members}
-          suggestions={suggestions}
+          plans={plans}
           trainingCount={trainingCount}
           season={season}
           today={today}
@@ -231,7 +226,7 @@ function AdminOverview({
   weeks,
   overview,
   members,
-  suggestions,
+  plans,
   trainingCount,
   season,
   today,
@@ -239,7 +234,7 @@ function AdminOverview({
   weeks: PlanningWeek[];
   overview: Map<string, MemberAvailability>;
   members: Awaited<ReturnType<typeof listMembers>>;
-  suggestions: SuggestionRow[];
+  plans: WeekPlan[];
   trainingCount: Awaited<ReturnType<typeof countTrainingsInSeason>> | null;
   season: ReturnType<typeof seasonDates>;
   today: string;
@@ -249,7 +244,7 @@ function AdminOverview({
   const coaches = active.filter((m) => m.memberType === "coach");
   const enteredThisWeek = active.filter((m) => overview.get(m.id)?.weeks[0]?.entered).length;
   const missing = active.filter((m) => !overview.get(m.id)?.weeks.every((w) => w.entered));
-  const perWeek = weeks.map((w) => suggestions.filter((s) => s.weekStart === w.monday));
+  const perWeek = weeks.map((w) => plans.find((p) => p.monday === w.monday)?.suggestions ?? []);
 
   const seasonEvents = [
     { label: "Saisonbeginn", date: season.seasonStart },
@@ -310,7 +305,7 @@ function AdminOverview({
         <ul className="flex flex-col gap-2 text-[15px]">
           {weeks.map((w, i) => {
             const list = perWeek[i];
-            const withCoach = list.filter((s) => s.coachAvailable).length;
+            const withCoach = list.filter((s) => s.withCoach).length;
             return (
               <li key={w.monday} className="flex items-center justify-between gap-3">
                 <span>

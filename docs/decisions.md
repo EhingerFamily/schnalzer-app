@@ -2,6 +2,22 @@
 
 Kurz festgehalten, warum etwas so gebaut ist. Neueste Einträge oben.
 
+## 2026-12-20 · Phase 4: Terminvorschläge
+
+**Vorschläge werden live berechnet, nicht gespeichert.** Jeder Aufruf von „Trainings“ oder dem Dashboard rechnet die Vorschläge serverseitig frisch aus `availability`, Veranstaltungen und bestätigten Trainings (`lib/scheduling`, reine Funktion mit Tests). So sind sie nie veraltet und es braucht keine Datenbankänderung. Die Tabelle `training_suggestions` bleibt vorerst leer; sie wird erst gebraucht, wenn Phase 6 bei neuen Vorschlägen benachrichtigt.
+
+**Coach-Wochenregel.** Gibt es in der Kalenderwoche einen noch kommenden Termin mit Coach (oder ein schon bestätigtes Training mit Coach), werden keine Termine ohne Coach vorgeschlagen. Vergangene Möglichkeiten zählen nicht, sie helfen niemandem mehr.
+
+**Ein Vorschlag pro Zeitraum.** Startzeiten im 15-Minuten-Raster, deren Trainings sich überschneiden würden, werden zu einem Vorschlag zusammengefasst („möglich zwischen 18:00 und 21:00“). Empfohlen wird die Startzeit mit den meisten Schnalzern; beim Bestätigen kann man jede Startzeit des Zeitraums wählen.
+
+**Gesperrte Tage.** An Tagen mit Veranstaltung gibt es keine Vorschläge (laut Anweisung), und an einem Tag mit bestätigtem Training keinen zweiten.
+
+**Bewertung 0–100.** 60 Punkte für die Besetzung (9 von 10 = 30, alle = 60), 30 für den Coach, bis 10 für Spielraum (Zeitraum mindestens eine Stunde länger als das Training). Angezeigt als 5 Punkte plus „Sehr gut / Gut / Möglich“.
+
+**Empfehlung 2–3 pro Woche, gleichmäßig verteilt.** Bis zur Mindestanzahl (2) wird immer der beste Termin gewählt, mit Abzug für Tage direkt neben einem schon gewählten Training. Ein dritter Termin wird nur empfohlen, wenn mindestens ein freier Tag dazwischen liegt. Bestätigte Trainings zählen mit. Alle übrigen Möglichkeiten bleiben unter „Weitere Möglichkeiten“ sichtbar.
+
+**Bestätigen, ändern, absagen, abschließen** dürfen Coach und Admins (RLS-Regel aus Phase 1). Beim Bestätigen prüft der Server die Startzeit noch einmal gegen die aktuellen Verfügbarkeiten. „Mit Coach“ wird beim Bestätigen und Ändern aus der Verfügbarkeit gesetzt. Absagen braucht einen Grund und lässt sich zurücknehmen. Benachrichtigungen bei Änderung oder Absage kommen in Phase 6.
+
 ## 2026-12-19 · Phase 3: Verfügbarkeitskalender
 
 **Konkrete Zeitfenster sind die einzige Wahrheit.** Die Terminfindung liest nur `availability`. Regelmäßige Zeiten (`availability_rules`) werden beim Speichern in konkrete Tage umgesetzt (`sync_availability_rule`, bis zum Saisonende), mit `source_rule_id` als Herkunft. Ein Tag, den jemand von Hand ändert, wird von Regeln nicht mehr überschrieben. Eine Regel löschen entfernt nur ihre künftigen Tage.

@@ -45,3 +45,8 @@ export function mondayOf(date: string): string {
 export function weekRange(monday: string): { start: Date; end: Date } {
   return { start: viennaToUtc(monday, "00:00"), end: viennaToUtc(addDays(monday, 7), "00:00") };
 }
+
+/** Aktueller Zeitpunkt in Millisekunden (für Server-Seiten, die pro Anfrage frisch erzeugt werden) */
+export function nowMs(): number {
+  return Date.now();
+}
