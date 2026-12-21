@@ -2,6 +2,27 @@
 
 Kurz festgehalten, warum etwas so gebaut ist. Neueste Einträge oben.
 
+## 2026-12-21 · Phase 6: Historie, Statistik, Benachrichtigungen, PWA
+
+**Keine Datenbankänderung nötig.** `training_attendance`, `announcements`, `notifications`, `push_subscriptions` und `training_suggestions` gibt es seit Phase 1.
+
+**Anwesenheit statt „Abschließen“.** Nach Trainingsbeginn hakt Coach oder Admin ab, wer da war (vorausgefüllt aus der Verfügbarkeit, ohne Angaben alle). Speichern schließt das Training ab; nachträglich änderbar. „Mit Coach“ in Historie und Statistik zählt die erfasste Anwesenheit, sonst die Planung.
+
+**Saison eines Trainings.** Trainings vor dem 26.12. haben keine `season_id`. Historie und Statistik ordnen sie der Saison zu, die innerhalb von 6 Wochen beginnt (`lib/stats`). Standard-Saison ist die laufende oder gleich beginnende.
+
+**Statistik** (`/statistik`): Trainings und Stunden, Ø Beteiligung der Schnalzer, mit/ohne Coach, Absagen, Teilnahmen pro Mitglied, Saisonvergleich. Gezählt werden nur abgeschlossene Trainings; Teilnahmen nur, wo Anwesenheit erfasst ist.
+
+**Benachrichtigungen.** Jede Meldung landet in `notifications` (Glocke oben, `/benachrichtigungen`) und, wo eingeschaltet, als Web-Push (`web-push`, VAPID). Geschrieben wird mit dem Secret Key (`lib/notifications/send.ts`), weil Mitglieder laut RLS nichts für andere anlegen dürfen. Schlägt eine Meldung fehl, wird nur protokolliert; die eigentliche Aktion gilt trotzdem.
+- Training bestätigt, verschoben, abgesagt, Absage zurückgenommen, neue Mitteilung → alle außer dem, der es auslöst.
+- Täglicher Lauf (`/api/cron/taeglich`, Vercel Cron 16:00 UTC = 17 Uhr Winterzeit, geschützt mit `CRON_SECRET`): neue empfohlene Termine → nur Coach und Admins (sie bestätigen; pro Tag nur einmal, gespeichert in `training_suggestions`); keine Zeiten für die Woche → das Mitglied selbst, einmal pro Woche (diese Woche bis Donnerstag, nächste ab Freitag, nur in der Trainingszeit); Veranstaltung morgen → alle, einmal.
+- E-Mail gibt es nicht, weil Mitglieder sich mit Benutzernamen anmelden.
+
+**Push einrichten.** Unter Einstellungen zeigt die App Admins, was in Vercel fehlt, mit frisch erzeugten Werten zum Kopieren (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`). Der öffentliche Schlüssel wird zur Laufzeit an die Seite gegeben, nicht beim Bauen eingesetzt. Am iPhone geht Push nur in der installierten App (ab iOS 16.4).
+
+**Mitteilungen** (`/mitteilungen`): Coach und Admins schreiben, heften an und löschen; Mitglieder lesen.
+
+**PWA.** `public/sw.js` zeigt ohne Netz eine Offline-Seite und empfängt Push. Daten werden absichtlich nicht zwischengespeichert, damit nie veraltete Termine angezeigt werden. Am Dashboard erklärt ein Hinweis das Installieren (iPhone: Teilen → Zum Home-Bildschirm; Android: Installieren-Knopf).
+
 ## 2026-12-20 · Phase 5: Saison und Veranstaltungen
 
 **Keine Datenbankänderung nötig.** Tabellen `seasons` und `events`, die RLS-Regeln („nur Admins verwalten“) und `create_season(jahr)` gibt es seit Phase 1. Phase 5 baut die Oberfläche darauf.

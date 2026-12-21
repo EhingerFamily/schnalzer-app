@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BottomNav, SideNav } from "@/components/app-nav";
 import { Emblem } from "@/components/emblem";
+import { NotificationBell } from "@/components/notification-bell";
 import { Avatar } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { logout } from "../(auth)/login/actions";
@@ -19,6 +20,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             <span className="block text-lg font-semibold leading-tight tracking-tight">Anthering IV</span>
           </span>
         </Link>
+        <div className="mb-1">
+          <NotificationBell initial={0} variant="row" />
+        </div>
         <SideNav />
         <div className="mt-auto flex items-center gap-3 border-t border-line px-3 pt-4">
           <Avatar name={member.displayName} size="sm" tone={member.memberType === "coach" ? "coach" : "default"} />
@@ -44,9 +48,12 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
               <span className="block text-lg font-semibold leading-tight tracking-tight">Anthering IV</span>
             </span>
           </Link>
-          <Link href="/konto" aria-label={`Mein Konto (${member.displayName})`} className="-m-1 rounded-full p-1">
-            <Avatar name={member.displayName} size="sm" tone={member.memberType === "coach" ? "coach" : "default"} />
-          </Link>
+          <div className="flex items-center gap-3">
+            <NotificationBell initial={0} />
+            <Link href="/konto" aria-label={`Mein Konto (${member.displayName})`} className="-m-1 rounded-full p-1">
+              <Avatar name={member.displayName} size="sm" tone={member.memberType === "coach" ? "coach" : "default"} />
+            </Link>
+          </div>
         </header>
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-5 sm:px-6 lg:pb-10 lg:pt-8">
           {children}

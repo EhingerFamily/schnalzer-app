@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AlertIcon, ChevronRightIcon } from "@/components/icons";
+import { InstallHint } from "@/components/pwa/install-hint";
 import { Avatar, Badge, Card } from "@/components/ui";
 import { firstName, requireMember } from "@/lib/auth";
 import {
@@ -99,6 +100,8 @@ export default async function DashboardPage() {
         </p>
       </div>
 
+      <InstallHint />
+
       {/* Eigene Verfügbarkeit: das Wichtigste, was jedes Mitglied tun muss */}
       <Link
         href="/verfuegbarkeit"
@@ -191,7 +194,14 @@ export default async function DashboardPage() {
         )}
       </Card>
 
-      <Card title="Mitteilungen">
+      <Card
+        title="Mitteilungen"
+        action={
+          <Link href="/mitteilungen" className="text-sm text-forest-ink">
+            Alle
+          </Link>
+        }
+      >
         {announcements.length === 0 ? (
           <p className="text-[15px] text-muted">Keine Mitteilungen.</p>
         ) : (

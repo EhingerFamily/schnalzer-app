@@ -116,3 +116,17 @@ export const AlertIcon: IconComponent = (p) => (
     <path d="M12 10v4M12 17h.01" />
   </Icon>
 );
+
+export const BellIcon: IconComponent = (p) => (
+  <Icon {...p}>
+    <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2.5h-15L6 16Z" />
+    <path d="M10 21h4" />
+  </Icon>
+);
+
+export const MegaphoneIcon: IconComponent = (p) => (
+  <Icon {...p}>
+    <path d="M3 10v4a1 1 0 0 0 1 1h3l7 4.5V4.5L7 9H4a1 1 0 0 0-1 1Z" />
+    <path d="M18 9a4 4 0 0 1 0 6M8 15l1.5 5" />
+  </Icon>
+);

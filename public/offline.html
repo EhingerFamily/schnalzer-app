@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de-AT">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#15181a" />
+    <title>Offline · Anthering IV</title>
+    <style>
+      html, body { margin: 0; min-height: 100%; background: #15181a; color: #e9ede9;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      main { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 16px; padding: 24px; text-align: center; box-sizing: border-box; }
+      .emblem { width: 96px; height: 96px; border-radius: 24px; background: #ece7da; display: flex; align-items: center; justify-content: center; }
+      .emblem img { width: 76px; height: 76px; }
+      h1 { margin: 8px 0 0; font-size: 22px; font-weight: 600; }
+      p { margin: 0; max-width: 22rem; color: #9aa59f; font-size: 15px; line-height: 1.5; }
+      button { margin-top: 8px; min-height: 48px; padding: 0 24px; border: 0; border-radius: 12px; background: #1e5a3a;
+        color: #e9ede9; font: inherit; font-weight: 600; font-size: 15px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="emblem"><img src="/brand/schnalzer.svg" alt="" /></div>
+      <h1>Kein Internet</h1>
+      <p>Die Schnalzer-App braucht eine Verbindung, damit Termine und Verfügbarkeiten immer aktuell sind.</p>
+      <button type="button" onclick="location.reload()">Nochmal versuchen</button>
+    </main>
+  </body>
+</html>

@@ -17,7 +17,10 @@ Web-App zur Trainingsplanung unserer Schnalzer-Pass: Jedes Mitglied trägt seine
 | Dashboard mit eigener Verfügbarkeit, Vorschlägen, Admin-Übersicht | fertig |
 | Einstellungen der Gruppe ändern (Admin) | fertig |
 | Logo: Schnalzer-Grafik als Piktogramm und App-Symbol | fertig |
-| Kalender, Verfügbarkeit, Trainings, Statistik | Platzhalter, folgen in Phase 3, 4 und 6 |
+| Kalender und Verfügbarkeit (Phase 3), Terminvorschläge und Trainings (Phase 4), Saison (Phase 5) | fertig |
+| Anwesenheit, Trainingshistorie, Statistik, Saisonvergleich | fertig (Phase 6) |
+| Benachrichtigungen (Glocke), Mitteilungen, Push, täglicher Lauf | fertig (Phase 6, Push braucht `VAPID_*` und `CRON_SECRET`) |
+| Als App installierbar (PWA), Offline-Seite | fertig (Phase 6) |
 
 ## Einrichtung ganz im Browser (ohne Installation)
 
@@ -76,6 +79,8 @@ Ohne E-Mail gibt es kein „Passwort vergessen“. Passwörter setzt ein Admin z
 6. Zurück in Supabase: **Authentication** → **URL Configuration** → bei **Site URL** deine Vercel-Adresse eintragen (mit `https://`) und **Save**. Das braucht es später für die Einladungsmails.
 
 Ab jetzt baut Vercel bei jeder Änderung auf GitHub automatisch die neue Version.
+
+**Push und täglicher Lauf (Phase 6):** In der App als Admin unter **Einstellungen → Benachrichtigungen einrichten** stehen die drei fehlenden Werte (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`) zum Kopieren. In Vercel unter **Settings → Environment Variables** anlegen und neu deployen. Vercel ruft dann täglich `/api/cron/taeglich` auf (siehe `vercel.json`).
 
 ### Am Handy installieren
 

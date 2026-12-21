@@ -6,6 +6,13 @@ import { getActiveMembers, getAvailabilityRows } from "@/lib/availability/querie
 import { canManageTrainings, requireMember, type CurrentMember } from "@/lib/auth";
 import { evaluateTraining } from "@/lib/scheduling";
 import { getSchedulingSettings, getTraining, getWeekPlans } from "@/lib/scheduling/queries";
+import {
+  trainingCancelledMessage,
+  trainingChangedMessage,
+  trainingConfirmedMessage,
+  trainingReopenedMessage,
+} from "@/lib/notifications";
+import { notify } from "@/lib/notifications/send";
 import { createClient } from "@/lib/supabase/server";
 import { addDays, mondayOf, viennaToUtc } from "@/lib/time";
 
@@ -79,6 +86,11 @@ export async function confirmSuggestion(_prev: ActionState, formData: FormData):
     .single();
   if (error || !data) return failure("Bestätigen", error ?? {});
 
+  await notify(
+    "all",
+    trainingConfirmedMessage({ id: data.id, start, end, withCoach: check.coach.length > 0, location: settings.location }),
+    { exclude: [me.id] },
+  );
   refresh();
   redirect(`/trainings/${data.id}?hinweis=bestaetigt`);
 }
@@ -116,6 +128,14 @@ export async function updateTraining(_prev: ActionState, formData: FormData): Pr
     .eq("id", id);
   if (error) return failure("Ändern", error);
 
+  const timeChanged = training.start.getTime() !== start.getTime() || training.end.getTime() !== end.getTime();
+  if (timeChanged || (notes || null) !== training.notes) {
+    await notify(
+      "all",
+      trainingChangedMessage(training, { id, start, end, withCoach: check.coach.length > 0, location: training.location }),
+      { exclude: [me.id] },
+    );
+  }
   refresh();
   return { success: `Gespeichert. Zu dieser Zeit können ${check.schnalzer.length} Schnalzer${check.coach.length ? " und der Coach" : ", kein Coach"}.` };
 }
@@ -127,6 +147,8 @@ export async function cancelTraining(_prev: ActionState, formData: FormData): Pr
   const reason = String(formData.get("reason") ?? "").trim().slice(0, 300);
   if (!UUID.test(id)) return { error: "Training nicht gefunden." };
   if (!reason) return { error: "Bitte kurz einen Grund angeben." };
+  const training = await getTraining(id);
+  if (!training || training.status !== "confirmed") return { error: "Nur geplante Trainings können abgesagt werden." };
 
   const supabase = await createClient();
   const { error } = await supabase
@@ -135,6 +157,9 @@ export async function cancelTraining(_prev: ActionState, formData: FormData): Pr
     .eq("id", id)
     .eq("status", "confirmed");
   if (error) return failure("Absagen", error);
+  if (training.end.getTime() > Date.now()) {
+    await notify("all", trainingCancelledMessage(training, reason), { exclude: [me.id] });
+  }
   refresh();
   redirect(`/trainings/${id}?hinweis=abgesagt`);
 }
@@ -143,28 +168,57 @@ export async function reopenTraining(_prev: ActionState, formData: FormData): Pr
   const me = await requireManager();
   if (!me) return { error: "Nur Coach oder Admin." };
   const id = String(formData.get("id") ?? "");
-  if (!UUID.test(id)) return { error: "Training nicht gefunden." };
+  const training = UUID.test(id) ? await getTraining(id) : null;
+  if (!training) return { error: "Training nicht gefunden." };
   const supabase = await createClient();
   const { error } = await supabase
     .from("trainings")
     .update({ status: "confirmed", cancel_reason: null })
     .eq("id", id);
   if (error) return failure("Wiederherstellen", error);
+  if (training.status === "cancelled" && training.end.getTime() > Date.now()) {
+    await notify("all", trainingReopenedMessage(training), { exclude: [me.id] });
+  }
   refresh();
   redirect(`/trainings/${id}?hinweis=geplant`);
 }
 
-export async function completeTraining(_prev: ActionState, formData: FormData): Promise<ActionState> {
+/**
+ * Tatsächliche Anwesenheit speichern. Ein geplantes Training wird dabei
+ * abgeschlossen. Erfasst wird für jedes aufgelistete Mitglied „da“ oder „nicht da“.
+ */
+export async function saveAttendance(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const me = await requireManager();
-  if (!me) return { error: "Nur Coach oder Admin." };
+  if (!me) return { error: "Nur Coach oder Admin können die Anwesenheit eintragen." };
   const id = String(formData.get("id") ?? "");
   const training = UUID.test(id) ? await getTraining(id) : null;
   if (!training) return { error: "Training nicht gefunden." };
-  if (training.start.getTime() > Date.now()) return { error: "Ein Training kann erst nach dem Beginn abgeschlossen werden." };
+  if (training.status === "cancelled") return { error: "Für ein abgesagtes Training gibt es keine Anwesenheit." };
+  if (training.start.getTime() > Date.now()) return { error: "Die Anwesenheit kann erst ab Trainingsbeginn eingetragen werden." };
+
+  const listed = formData.getAll("member").map(String).filter((m) => UUID.test(m));
+  const present = new Set(formData.getAll("present").map(String));
+  if (listed.length === 0) return { error: "Keine Mitglieder ausgewählt." };
 
   const supabase = await createClient();
-  const { error } = await supabase.from("trainings").update({ status: "completed" }).eq("id", id).eq("status", "confirmed");
-  if (error) return failure("Abschließen", error);
+  const { error } = await supabase.from("training_attendance").upsert(
+    listed.map((profile_id) => ({
+      training_id: id,
+      profile_id,
+      present: present.has(profile_id),
+      recorded_by: me.id,
+      recorded_at: new Date().toISOString(),
+    })),
+    { onConflict: "training_id,profile_id" },
+  );
+  if (error) return failure("Anwesenheit speichern", error);
+
+  if (training.status === "confirmed") {
+    const { error: completeError } = await supabase.from("trainings").update({ status: "completed" }).eq("id", id);
+    if (completeError) return failure("Abschließen", completeError);
+    refresh();
+    redirect(`/trainings/${id}?hinweis=abgeschlossen`);
+  }
   refresh();
-  redirect(`/trainings/${id}?hinweis=abgeschlossen`);
+  return { success: `Gespeichert: ${[...present].filter((p) => listed.includes(p)).length} anwesend.` };
 }

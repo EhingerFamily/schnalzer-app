@@ -4,6 +4,7 @@ import {
   ClockCheckIcon,
   FlagIcon,
   HomeIcon,
+  MegaphoneIcon,
   SettingsIcon,
   UserIcon,
   UsersIcon,
@@ -34,6 +35,7 @@ export const NAV_ITEMS: NavItem[] = [
 
 /** Zusätzliche Punkte: am PC unten in der Seitenleiste, am Handy unter „Mehr“ */
 export const EXTRA_ITEMS: NavItem[] = [
+  { href: "/mitteilungen", label: "Mitteilungen", short: "Mitteilungen", icon: MegaphoneIcon, mobile: false },
   { href: "/mitglieder", label: "Mitglieder", short: "Mitglieder", icon: UsersIcon, mobile: false },
   { href: "/konto", label: "Mein Konto", short: "Konto", icon: UserIcon, mobile: false },
 ];

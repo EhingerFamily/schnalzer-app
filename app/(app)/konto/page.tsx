@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Avatar, Badge, Card, PageHeader } from "@/components/ui";
+import { PushSettings } from "@/components/pwa/push-settings";
 import { requireMember } from "@/lib/auth";
+import { getPushPublicKey } from "@/lib/notifications/send";
 import { usernameFromEmail } from "@/lib/username";
 import { logout } from "../../(auth)/login/actions";
 import { NameForm, PasswordForm } from "./account-forms";
@@ -32,6 +34,16 @@ export default async function KontoPage() {
             {me.isAdmin ? <Badge tone="gold">Administrator</Badge> : null}
           </div>
         </Card>
+
+        <section id="push" className="scroll-mt-20">
+          <Card title="Push-Benachrichtigungen">
+            <PushSettings publicKey={getPushPublicKey()} />
+            <p className="mt-3 text-sm text-muted">
+              Gilt nur für dieses Gerät. Benachrichtigt wird bei neuen, geänderten und abgesagten Trainings, Mitteilungen, anstehenden
+              Veranstaltungen und wenn deine Zeiten für die Woche fehlen.
+            </p>
+          </Card>
+        </section>
 
         <Card title="Name">
           <NameForm displayName={me.displayName} />
