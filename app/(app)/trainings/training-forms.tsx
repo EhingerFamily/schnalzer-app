@@ -1,12 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Field, FormMessage, SubmitButton } from "@/components/form";
 import {
   cancelTraining,
-  completeTraining,
   confirmSuggestion,
   reopenTraining,
+  saveAttendance,
   updateTraining,
   type ActionState,
 } from "./actions";
@@ -92,21 +92,82 @@ export function CancelTrainingForm({ id }: { id: string }) {
   );
 }
 
-export function SimpleTrainingAction({
-  id,
-  kind,
-}: {
-  id: string;
-  kind: "complete" | "reopen";
-}) {
-  const [state, action] = useActionState<ActionState, FormData>(kind === "complete" ? completeTraining : reopenTraining, {});
+export function ReopenTrainingForm({ id }: { id: string }) {
+  const [state, action] = useActionState<ActionState, FormData>(reopenTraining, {});
   return (
     <form action={action} className="flex flex-col gap-2">
       <input type="hidden" name="id" value={id} />
       <FormMessage error={state.error} success={state.success} />
       <SubmitButton variant="secondary" pendingText="Speichern …">
-        {kind === "complete" ? "Als abgeschlossen markieren" : "Absage zurücknehmen"}
+        Absage zurücknehmen
       </SubmitButton>
+    </form>
+  );
+}
+
+export interface AttendanceMember {
+  id: string;
+  displayName: string;
+  isCoach: boolean;
+}
+
+/**
+ * Anwesenheit abhaken: große Zeilen zum Antippen, vorausgefüllt aus der
+ * Verfügbarkeit (oder der schon erfassten Anwesenheit).
+ */
+export function AttendanceForm({
+  id,
+  members,
+  initial,
+  completes,
+}: {
+  id: string;
+  members: AttendanceMember[];
+  initial: Record<string, boolean>;
+  /** true: Speichern schließt das Training ab */
+  completes: boolean;
+}) {
+  const [state, action] = useActionState<ActionState, FormData>(saveAttendance, {});
+  const [present, setPresent] = useState<Record<string, boolean>>(initial);
+  const schnalzerCount = members.filter((m) => !m.isCoach && present[m.id]).length;
+  const coachThere = members.some((m) => m.isCoach && present[m.id]);
+  return (
+    <form action={action} className="flex flex-col gap-3">
+      <input type="hidden" name="id" value={id} />
+      <ul className="-mx-1 flex flex-col">
+        {members.map((m) => (
+          <li key={m.id}>
+            <input type="hidden" name="member" value={m.id} />
+            <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-1 active:bg-surface-2">
+              <input
+                type="checkbox"
+                name="present"
+                value={m.id}
+                checked={Boolean(present[m.id])}
+                onChange={(e) => setPresent((p) => ({ ...p, [m.id]: e.target.checked }))}
+                className="peer sr-only"
+              />
+              <span
+                aria-hidden="true"
+                className="flex size-7 shrink-0 items-center justify-center rounded-lg border-2 border-line text-transparent peer-checked:border-forest-ink peer-checked:bg-forest peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-forest-ink"
+              >
+                <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth={3}>
+                  <path d="M4 10.5l4 4 8-9" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <span className={`flex-1 text-[15px] ${present[m.id] ? "" : "text-muted"}`}>
+                {m.displayName}
+                {m.isCoach ? <span className="text-muted"> · Coach</span> : null}
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      <p className="text-sm text-muted">
+        {schnalzerCount} Schnalzer{coachThere ? " und Coach" : ", ohne Coach"} anwesend
+      </p>
+      <FormMessage error={state.error} success={state.success} />
+      <SubmitButton pendingText="Speichern …">{completes ? "Anwesenheit speichern und abschließen" : "Anwesenheit speichern"}</SubmitButton>
     </form>
   );
 }

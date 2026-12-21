@@ -102,15 +102,24 @@ export default async function TrainingsPage({ searchParams }: PageProps<"/traini
           {manager ? "" : " Bestätigen können Coach und Admins."}
         </p>
 
-        {past.length > 0 ? (
-          <Card title="Zuletzt">
-            <ul className="-my-1 flex flex-col divide-y divide-line">
-              {past.slice(0, 6).map((t) => (
-                <TrainingLine key={t.id} t={t} now={now} highlightOpen={manager} />
-              ))}
-            </ul>
+        <Card
+            title="Zuletzt"
+            action={
+              <Link href="/trainings/historie" className="text-sm text-forest-ink">
+                Historie
+              </Link>
+            }
+          >
+            {past.length === 0 ? (
+              <p className="text-[15px] text-muted">Noch keine vergangenen Trainings.</p>
+            ) : (
+              <ul className="-my-1 flex flex-col divide-y divide-line">
+                {past.slice(0, 6).map((t) => (
+                  <TrainingLine key={t.id} t={t} now={now} highlightOpen={manager} />
+                ))}
+              </ul>
+            )}
           </Card>
-        ) : null}
       </div>
     </>
   );
@@ -131,7 +140,7 @@ function TrainingLine({ t, now, highlightOpen = false }: { t: TrainingRow; now: 
           {t.status === "cancelled" ? (
             <Badge tone="danger">abgesagt</Badge>
           ) : needsClosing ? (
-            <Badge tone="gold">abschließen</Badge>
+            <Badge tone="gold">Anwesenheit</Badge>
           ) : t.status === "completed" ? (
             <Badge>{STATUS_LABEL.completed}</Badge>
           ) : (

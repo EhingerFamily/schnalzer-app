@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { getSupabaseEnv } from "./env";
 
-const PUBLIC_PATHS = ["/login", "/einrichtung", "/abmelden"];
+// /api/cron prüft selbst (CRON_SECRET), ein Login gibt es dort nicht
+const PUBLIC_PATHS = ["/login", "/einrichtung", "/abmelden", "/api/cron"];
 
 /**
  * Läuft vor jeder Seite: erneuert die Login-Sitzung und schickt

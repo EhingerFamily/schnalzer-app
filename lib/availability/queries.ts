@@ -1,13 +1,18 @@
 import "server-only";
 import { parseRange } from "@/lib/data";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, type Db } from "@/lib/supabase/server";
 import { seasonDates, seasonStartYearFor, type IsoDate } from "@/lib/season";
 import { addDays, todayInVienna, viennaToUtc } from "@/lib/time";
 import type { AvailabilityRow, GridSpec, MemberInfo } from ".";
 
 /** Alle Einträge (optional eines Mitglieds), die den Zeitraum der Kalendertage [from, to] berühren */
-export async function getAvailabilityRows(fromDate: string, toDate: string, profileId?: string): Promise<AvailabilityRow[]> {
-  const supabase = await createClient();
+export async function getAvailabilityRows(
+  fromDate: string,
+  toDate: string,
+  profileId?: string,
+  db?: Db,
+): Promise<AvailabilityRow[]> {
+  const supabase = db ?? (await createClient());
   const from = viennaToUtc(fromDate, "00:00").toISOString();
   const to = viennaToUtc(addDays(toDate, 1), "00:00").toISOString();
   let query = supabase
@@ -54,8 +59,8 @@ export async function getRules(profileId: string): Promise<RuleRow[]> {
 }
 
 /** Aktive Mitglieder für Übersichten, Coach zuerst */
-export async function getActiveMembers(): Promise<(MemberInfo & { availabilityUpdatedAt: Date | null })[]> {
-  const supabase = await createClient();
+export async function getActiveMembers(db?: Db): Promise<(MemberInfo & { availabilityUpdatedAt: Date | null })[]> {
+  const supabase = db ?? (await createClient());
   const { data, error } = await supabase
     .from("profiles")
     .select("id, display_name, member_type, availability_updated_at")

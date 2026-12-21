@@ -1,7 +1,7 @@
 import "server-only";
 import { getActiveMembers, getAvailabilityRows } from "@/lib/availability/queries";
 import { parseRange } from "@/lib/data";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, type Db } from "@/lib/supabase/server";
 import { addDays, viennaToUtc } from "@/lib/time";
 import { planWeek, type SchedulingSettings, type WeekPlan } from ".";
 
@@ -12,8 +12,8 @@ import { planWeek, type SchedulingSettings, type WeekPlan } from ".";
  * sie nie veraltet sind.
  */
 
-export async function getSchedulingSettings(): Promise<SchedulingSettings & { location: string | null }> {
-  const supabase = await createClient();
+export async function getSchedulingSettings(db?: Db): Promise<SchedulingSettings & { location: string | null }> {
+  const supabase = db ?? (await createClient());
   const { data } = await supabase
     .from("group_settings")
     .select(
@@ -70,8 +70,8 @@ function toTraining(t: {
 const TRAINING_COLUMNS = "id, period, status, with_coach, location, cancel_reason, notes, confirmed_by";
 
 /** Trainings (alle Status), die den Zeitraum der Kalendertage [from, to] berühren */
-export async function getTrainings(fromDate: string, toDate: string): Promise<TrainingRow[]> {
-  const supabase = await createClient();
+export async function getTrainings(fromDate: string, toDate: string, db?: Db): Promise<TrainingRow[]> {
+  const supabase = db ?? (await createClient());
   const from = viennaToUtc(fromDate, "00:00").toISOString();
   const to = viennaToUtc(addDays(toDate, 1), "00:00").toISOString();
   const { data, error } = await supabase
@@ -90,19 +90,19 @@ export async function getTraining(id: string): Promise<TrainingRow | null> {
 }
 
 /** Wochenpläne für mehrere aufeinanderfolgende Wochen (Montage aufsteigend) */
-export async function getWeekPlans(mondays: string[], now = new Date()): Promise<WeekPlan[]> {
+export async function getWeekPlans(mondays: string[], now = new Date(), db?: Db): Promise<WeekPlan[]> {
   const first = mondays[0];
   const last = addDays(mondays[mondays.length - 1], 6);
-  const supabase = await createClient();
+  const supabase = db ?? (await createClient());
   const from = viennaToUtc(first, "00:00").toISOString();
   const to = viennaToUtc(addDays(last, 1), "00:00").toISOString();
 
   const [members, settings, rows, events, trainings] = await Promise.all([
-    getActiveMembers(),
-    getSchedulingSettings(),
-    getAvailabilityRows(first, last),
+    getActiveMembers(supabase),
+    getSchedulingSettings(supabase),
+    getAvailabilityRows(first, last, undefined, supabase),
     supabase.from("events").select("period").overlaps("period", `[${from},${to})`),
-    getTrainings(first, last),
+    getTrainings(first, last, supabase),
   ]);
   const eventIntervals = (events.data ?? []).map((e) => parseRange(e.period));
   const active = trainings.filter((t) => t.status !== "cancelled");

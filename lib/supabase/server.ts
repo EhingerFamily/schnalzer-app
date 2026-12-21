@@ -30,3 +30,6 @@ export async function createClient() {
     },
   });
 }
+
+/** Eine Supabase-Verbindung: im Namen des Mitglieds oder (für den täglichen Lauf) mit dem Secret Key */
+export type Db = Awaited<ReturnType<typeof createClient>>;

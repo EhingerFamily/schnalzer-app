@@ -4,6 +4,7 @@ import { ChevronRightIcon, UsersIcon } from "@/components/icons";
 import { Card, PageHeader } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { getGroupSettings } from "@/lib/data";
+import { PushSetup } from "./push-setup";
 import { SettingsForm } from "./settings-form";
 
 export const metadata: Metadata = { title: "Einstellungen" };
@@ -46,6 +47,8 @@ export default async function EinstellungenPage() {
             </dl>
           )}
         </Card>
+
+        {me.isAdmin ? <PushSetup /> : null}
 
         <Link
           href="/mitglieder"
