@@ -2,6 +2,14 @@
 
 Kurz festgehalten, warum etwas so gebaut ist. Neueste Einträge oben.
 
+## 2026-12-26 · Erinnerung 30 Minuten vor dem Training
+
+**Anstoß aus Supabase statt Vercel.** Vercel Cron läuft im Hobby-Tarif nur einmal am Tag und nur auf die Stunde genau. Deshalb sieht `pg_cron` in der Datenbank jede Minute nach und ruft per `pg_net` nur dann `/api/cron/erinnerung` auf, wenn ein Training ansteht. Die Adresse der App steht im Zeitplan `training-erinnerung`; ändert sie sich, muss er angepasst werden.
+
+**An alle, genau einmal.** Alle aktiven Mitglieder samt Coach, nur bei bestätigten Trainings. `trainings.reminded_for` merkt sich den Beginn, für den schon erinnert wurde; ein verschobenes Training bekommt so eine neue Erinnerung.
+
+**Ohne `CRON_SECRET`.** Die Adresse nimmt keine Eingaben an und verschickt nur, was laut Datenbank fällig ist. So muss kein Passwort in der Datenbank liegen.
+
 ## 2026-12-26 · Ladezeit
 
 **Vercel-Funktionen in Dublin (`dub1`).** Die Supabase-Datenbank liegt in Irland (`eu-west-1`), Vercel rechnet ohne Angabe in Washington (`iad1`). Jede Abfrage lief dadurch über den Atlantik. Zieht die Datenbank um, muss `regions` in `vercel.json` mitziehen.

@@ -1,7 +1,7 @@
 import "server-only";
 import * as webPush from "web-push";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { NotificationMessage } from ".";
+import type { NotificationMessage, NotificationType } from ".";
 
 /**
  * Benachrichtigungen verschicken: ein Eintrag pro Mitglied in `notifications`
@@ -13,6 +13,9 @@ import type { NotificationMessage } from ".";
  * nicht eingerichtet, wird das nur protokolliert: eine Absage soll nie daran
  * scheitern, dass eine Benachrichtigung nicht rausgeht.
  */
+
+/** Kommen sofort an, auch wenn das Handy gerade Strom spart */
+const URGENT: NotificationType[] = ["training_cancelled", "training_changed", "training_reminder"];
 
 export type Recipients = "all" | "managers" | string[];
 
@@ -67,7 +70,7 @@ async function resolveRecipients(
 export async function notify(
   recipients: Recipients,
   message: NotificationMessage,
-  options: { exclude?: string[] } = {},
+  options: { exclude?: string[]; ttlSeconds?: number } = {},
 ): Promise<SendResult> {
   try {
     const db = createAdminClient();
@@ -90,7 +93,7 @@ export async function notify(
     );
     if (error) console.error("Benachrichtigungen speichern fehlgeschlagen:", error.code, error.message);
 
-    const pushed = await pushTo(db, ids, message);
+    const pushed = await pushTo(db, ids, message, options.ttlSeconds);
     return { recipients: ids.length, pushed };
   } catch (error) {
     console.error("Benachrichtigung fehlgeschlagen:", error);
@@ -103,6 +106,7 @@ async function pushTo(
   db: NonNullable<ReturnType<typeof createAdminClient>>,
   profileIds: string[],
   message: NotificationMessage,
+  ttlSeconds = 60 * 60 * 24,
 ): Promise<number> {
   const config = getPushConfig();
   if (!config) return 0;
@@ -121,8 +125,8 @@ async function pushTo(
     subs.map((s) =>
       webPush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, body, {
         vapidDetails: config,
-        TTL: 60 * 60 * 24,
-        urgency: message.type === "training_cancelled" || message.type === "training_changed" ? "high" : "normal",
+        TTL: ttlSeconds,
+        urgency: URGENT.includes(message.type) ? "high" : "normal",
       }),
     ),
   );

@@ -82,6 +82,8 @@ Ab jetzt baut Vercel bei jeder Änderung auf GitHub automatisch die neue Version
 
 **Push und täglicher Lauf (Phase 6):** In der App als Admin unter **Einstellungen → Benachrichtigungen einrichten** stehen die drei fehlenden Werte (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`) zum Kopieren. In Vercel unter **Settings → Environment Variables** anlegen und neu deployen. Vercel ruft dann täglich `/api/cron/taeglich` auf (siehe `vercel.json`).
 
+**Erinnerung 30 Minuten vor dem Training:** läuft über einen Zeitplan in Supabase (`supabase/migrations/20261226170000_training_reminder.sql`, in `setup.sql` enthalten). Hat die App eine andere Adresse als `schnalzer-app.vercel.app`, die Adresse in dieser Datei anpassen. Ob der Zeitplan läuft, zeigt Supabase unter **Integrations → Cron**.
+
 ### Am Handy installieren
 
 - **iPhone:** Adresse in Safari öffnen → Teilen-Symbol → **Zum Home-Bildschirm**.
