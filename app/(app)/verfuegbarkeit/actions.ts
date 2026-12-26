@@ -83,6 +83,9 @@ export async function saveDay(_prev: ActionState, formData: FormData): Promise<A
   }
 
   revalidatePath("/", "layout");
+  // Mit den Pfeilen weitergeblättert: gleich zum gewählten Tag statt zurück zur Woche
+  const goTo = String(formData.get("go_to") ?? "");
+  if (DATE.test(goTo)) redirect(backTo(`/verfuegbarkeit/tag/${goTo}`, profileId, me.id, { gespeichert: date }));
   redirect(backTo("/verfuegbarkeit", profileId, me.id, { woche: mondayOf(date), gespeichert: "1" }));
 }
 

@@ -7,6 +7,10 @@ import type { ReactNode } from "react";
 export function LinkPending({ children }: { children: ReactNode }) {
   const { pending } = useLinkStatus();
   if (!pending) return children;
+  return <Spinner />;
+}
+
+export function Spinner() {
   return (
     <span
       aria-hidden="true"

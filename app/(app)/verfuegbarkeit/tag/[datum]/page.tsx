@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DayMarks } from "@/components/calendar";
-import { PageHeader } from "@/components/ui";
-import { dayEntry, onDay, weekDays, windowsToSlots } from "@/lib/availability";
+import { dayEntry, eveningStarts, gridLoss, onDay, weekDays, windowsToSlots } from "@/lib/availability";
 import { getActiveMembers, getAvailabilityRows, getCalendarItems, getPlanningSettings } from "@/lib/availability/queries";
 import { requireMember } from "@/lib/auth";
-import { formatDay, mondayOf } from "@/lib/time";
+import { addDays, formatDay, mondayOf } from "@/lib/time";
 import { DayEditor } from "./day-editor";
 
 export const metadata: Metadata = { title: "Tag eintragen" };
@@ -38,25 +37,33 @@ export default async function TagPage({ params, searchParams }: PageProps<"/verf
   const entry = dayEntry(rows, forId, datum);
   const back = `/verfuegbarkeit?woche=${monday}${forId === me.id ? "" : `&fuer=${forId}`}`;
 
+  const dayLink = (date: string) => ({
+    date,
+    href: `/verfuegbarkeit/tag/${date}${forId === me.id ? "" : `?fuer=${forId}`}`,
+    label: formatDay(date, "EEEEEE d."),
+    title: formatDay(date, "EEEE, d. MMMM"),
+  });
+  const saved = typeof sp.gespeichert === "string" && DATE.test(sp.gespeichert) ? sp.gespeichert : null;
+
   return (
-    <>
-      <PageHeader
-        title={formatDay(datum, "EEEE, d. MMMM")}
-        subtitle={forName ? `für ${forName}` : "Wann kannst du an diesem Tag?"}
-        back={{ href: back, label: "Woche" }}
-      />
-      <div className="-mt-3 mb-4">
-        <DayMarks events={onDay(items.events, datum)} trainings={onDay(items.trainings, datum)} />
-      </div>
-      <DayEditor
-        date={datum}
-        profileId={forId}
-        grid={settings.grid}
-        initialState={entry.state}
-        initialSlots={windowsToSlots(datum, entry.windows, settings.grid)}
-        hasPartialSlots={entry.windows.length > 0 && windowsToSlots(datum, entry.windows, settings.grid).length * settings.grid.stepMin * 60_000 < entry.windows.reduce((s, w) => s + w.end.getTime() - w.start.getTime(), 0)}
-        weekDays={weekDays(monday).map((d) => ({ date: d, label: formatDay(d, "EEEEEE").replace(".", "") }))}
-      />
-    </>
+    <DayEditor
+      key={`${forId}-${datum}`}
+      date={datum}
+      profileId={forId}
+      title={formatDay(datum, "EEEE, d. MMMM")}
+      subtitle={forName ? `für ${forName}` : "Wann kannst du an diesem Tag?"}
+      backHref={back}
+      prev={dayLink(addDays(datum, -1))}
+      next={dayLink(addDays(datum, 1))}
+      savedDay={saved ? formatDay(saved, "EEEE, d. MMMM") : null}
+      grid={settings.grid}
+      eveningStarts={eveningStarts(settings.grid, settings.durationMin)}
+      initialState={entry.state}
+      initialSlots={windowsToSlots(datum, entry.windows, settings.grid)}
+      loss={gridLoss(datum, entry.windows, settings.grid)}
+      weekDays={weekDays(monday).map((d) => ({ date: d, label: formatDay(d, "EEEEEE").replace(".", "") }))}
+    >
+      <DayMarks events={onDay(items.events, datum)} trainings={onDay(items.trainings, datum)} />
+    </DayEditor>
   );
 }

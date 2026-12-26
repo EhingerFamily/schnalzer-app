@@ -63,7 +63,7 @@ Kurz festgehalten, warum etwas so gebaut ist. Neueste Einträge oben.
 
 **Speichern in einem Schritt.** `replace_availability(profil, zeitraum, fenster)` ersetzt alles in einem Zeitraum atomar (Tag speichern, auf andere Tage übernehmen, Woche kopieren, Abwesenheit). Ragt ein altes Fenster hinaus (z. B. eine Urlaubswoche), bleibt der Rest stehen. Alle Funktionen laufen als `security invoker`, RLS gilt also weiter; zusätzlich prüfen sie „nur eigene Daten oder Admin“.
 
-**Eingabe in halben Stunden.** Am Handy tippt man 30-Minuten-Kästchen an (Maus: ziehen). Das Raster läuft von `earliest_start` bis `latest_end` aus den Einstellungen. Feiner als 30 Minuten wäre am Daumen zu fummelig; die Berechnung arbeitet trotzdem mit echten Intervallen.
+**Eingabe in halben Stunden.** Am Handy tippt man 30-Minuten-Kästchen an (Maus: ziehen). Das Raster läuft von `earliest_start` bis `latest_end` aus den Einstellungen. Feiner als 30 Minuten wäre am Daumen zu fummelig; die Berechnung arbeitet trotzdem mit echten Intervallen. Die Schnellauswahl („Ab 18 Uhr“, „Ganzer Tag“) endet immer bei `latest_end`. Die Pfeile zum Vortag und Folgetag speichern Geändertes automatisch, bevor sie den Tag wechseln.
 
 **„Nicht verfügbar“ nur ganztägig.** Wer an einem Tag Zeiten einträgt, ist außerhalb davon automatisch nicht verfügbar. Ausdrücklich „nicht verfügbar“ gibt es pro Tag oder als Abwesenheit über mehrere Tage, damit man „sagt ab“ von „hat sich nicht gemeldet“ unterscheiden kann.
 

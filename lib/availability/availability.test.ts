@@ -4,7 +4,9 @@ import {
   dayCoverage,
   dayEntry,
   dayRange,
+  eveningStarts,
   formatWindow,
+  gridLoss,
   gridSlots,
   mergeIntervals,
   monthGrid,
@@ -80,6 +82,31 @@ describe("Raster", () => {
 
   it("halb abgedeckte Kästchen zählen nicht", () => {
     expect(windowsToSlots("2027-01-05", [{ start: at("2027-01-05", "18:15"), end: at("2027-01-05", "19:00") }], spec)).toEqual(["18:30"]);
+  });
+});
+
+describe("Raster und Einstellungen", () => {
+  const d = "2027-01-02";
+  const until21 = { ...spec, to: "21:00" };
+  const w = (from: string, to: string) => [{ start: at(d, from), end: at(d, to) }];
+
+  it("bis 22 Uhr eingetragen, Raster endet um 21 Uhr: außerhalb, aber nicht krumm", () => {
+    expect(gridLoss(d, w("08:00", "22:00"), until21)).toEqual({ partial: false, outside: true });
+  });
+
+  it("18:15 passt nicht auf halbe Stunden", () => {
+    expect(gridLoss(d, w("18:15", "21:00"), until21)).toEqual({ partial: true, outside: false });
+  });
+
+  it("passende Zeiten verlieren nichts", () => {
+    expect(gridLoss(d, w("08:00", "21:00"), until21)).toEqual({ partial: false, outside: false });
+    expect(gridLoss(d, [], until21)).toEqual({ partial: false, outside: false });
+  });
+
+  it("Schnellauswahl richtet sich nach dem spätesten Ende", () => {
+    expect(eveningStarts(until21, 90)).toEqual(["17:00", "18:00", "19:00"]);
+    expect(eveningStarts({ ...spec, to: "20:00" }, 90)).toEqual(["17:00", "18:00"]);
+    expect(eveningStarts({ ...spec, to: "17:00" }, 90)).toEqual([]);
   });
 });
 

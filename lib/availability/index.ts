@@ -146,6 +146,39 @@ export function windowsToSlots(date: string, windows: Interval[], spec: GridSpec
   });
 }
 
+/**
+ * Was geht verloren, wenn man die Zeitfenster eines Tages nur als Kästchen speichert?
+ * - partial: Zeiten innerhalb des Rasters, die kein ganzes Kästchen füllen (z. B. ab 18:15)
+ * - outside: Zeiten vor oder nach dem Raster, z. B. bis 22 Uhr eingetragen,
+ *   bevor das späteste Ende in den Einstellungen auf 21 Uhr gesetzt wurde
+ */
+export function gridLoss(date: string, windows: Interval[], spec: GridSpec): { partial: boolean; outside: boolean } {
+  const slots = gridSlots(spec);
+  if (slots.length === 0) return { partial: false, outside: windows.length > 0 };
+  const step = spec.stepMin * MINUTE;
+  const range = {
+    start: viennaToUtc(date, slots[0]),
+    end: new Date(viennaToUtc(date, slots[slots.length - 1]).getTime() + step),
+  };
+  const inside = windows.map((w) => clip(w, range)).filter((w) => w !== null);
+  const length = (list: Interval[]) => list.reduce((sum, w) => sum + w.end.getTime() - w.start.getTime(), 0);
+  return {
+    partial: windowsToSlots(date, windows, spec).length * step < length(inside),
+    outside: length(inside) < length(windows),
+  };
+}
+
+/**
+ * Beginnzeiten für die Schnellauswahl „Ab 18 Uhr“ (jeweils bis zum Ende des Rasters).
+ * Nur Zeiten, nach denen sich bis zum spätesten Ende noch ein ganzes Training ausgeht.
+ */
+export function eveningStarts(spec: GridSpec, durationMin: number): string[] {
+  return ["17:00", "18:00", "19:00"].filter(
+    (t) =>
+      timeToMinutes(t) > timeToMinutes(spec.from) && timeToMinutes(t) + durationMin <= timeToMinutes(spec.to),
+  );
+}
+
 /** Markierte Kästchen → zusammenhängende Zeitfenster */
 export function slotsToWindows(date: string, slots: string[], stepMin: number): Interval[] {
   return mergeIntervals(
