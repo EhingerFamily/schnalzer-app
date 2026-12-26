@@ -10,6 +10,7 @@ export type NotificationType =
   | "training_confirmed"
   | "training_changed"
   | "training_cancelled"
+  | "training_reminder"
   | "availability_missing"
   | "event_upcoming"
   | "announcement";
@@ -29,6 +30,7 @@ export const TYPE_LABEL: Record<NotificationType, string> = {
   training_confirmed: "Training bestätigt",
   training_changed: "Training geändert",
   training_cancelled: "Training abgesagt",
+  training_reminder: "Erinnerung",
   availability_missing: "Verfügbarkeit fehlt",
   event_upcoming: "Veranstaltung",
   announcement: "Mitteilung",
@@ -83,6 +85,18 @@ export function trainingCancelledMessage(t: TrainingInfo, reason: string): Notif
     type: "training_cancelled",
     title: "Training abgesagt",
     body: `${shortSlot(t.start, t.end)} – ${reason}`,
+    url: `/trainings/${t.id}`,
+    payload: { training_id: t.id },
+  };
+}
+
+/** „Training in 30 Minuten“; bei kurzfristig angesetzten Trainings mit der wirklichen Restzeit */
+export function trainingReminderMessage(t: TrainingInfo, now: Date): NotificationMessage {
+  const minutes = Math.max(1, Math.ceil((t.start.getTime() - now.getTime()) / 60_000));
+  return {
+    type: "training_reminder",
+    title: `Training in ${minutes} ${minutes === 1 ? "Minute" : "Minuten"}`,
+    body: `${formatVienna(t.start, "HH:mm")}–${formatVienna(t.end, "HH:mm")} Uhr${t.withCoach ? "" : " (ohne Coach)"}${t.location ? ` · ${t.location}` : ""}`,
     url: `/trainings/${t.id}`,
     payload: { training_id: t.id },
   };

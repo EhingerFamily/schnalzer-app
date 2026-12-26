@@ -10,6 +10,7 @@ import {
   trainingCancelledMessage,
   trainingChangedMessage,
   trainingConfirmedMessage,
+  trainingReminderMessage,
   weekInTrainingTime,
 } from ".";
 
@@ -35,6 +36,20 @@ describe("Texte", () => {
       body: "Neu: Di, 5.1., 19:00–20:30 Uhr (statt Di, 5.1., 18:00–19:30 Uhr)",
     });
     expect(trainingChangedMessage({ start, end }, t).title).toBe("Training: Hinweis geändert");
+  });
+
+  it("Erinnerung vor dem Training", () => {
+    const t = { id: "t1", start, end, withCoach: true, location: "Schnalzerwiese" };
+    expect(trainingReminderMessage(t, new Date("2027-01-05T16:30:02Z"))).toMatchObject({
+      type: "training_reminder",
+      title: "Training in 30 Minuten",
+      body: "18:00–19:30 Uhr · Schnalzerwiese",
+      url: "/trainings/t1",
+    });
+    expect(trainingReminderMessage({ ...t, withCoach: false }, new Date("2027-01-05T16:59:30Z"))).toMatchObject({
+      title: "Training in 1 Minute",
+      body: "18:00–19:30 Uhr (ohne Coach) · Schnalzerwiese",
+    });
   });
 
   it("kürzt lange Mitteilungen", () => {
