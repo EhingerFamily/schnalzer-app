@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
+import { LinkPending } from "./link-pending";
 import type { CoverageSlot } from "@/lib/availability";
 import { addDays, formatDay } from "@/lib/time";
 
@@ -62,7 +63,9 @@ export function PeriodNav({
   return (
     <div className="flex items-center gap-2">
       <Link href={prevHref} className={btn} aria-label="Zurück">
-        <ChevronLeftIcon className="size-5" />
+        <LinkPending>
+          <ChevronLeftIcon className="size-5" />
+        </LinkPending>
       </Link>
       <div className="min-w-0 flex-1 text-center">
         <p className="truncate text-[15px] font-semibold">{title}</p>
@@ -75,7 +78,9 @@ export function PeriodNav({
         )}
       </div>
       <Link href={nextHref} className={btn} aria-label="Weiter">
-        <ChevronRightIcon className="size-5" />
+        <LinkPending>
+          <ChevronRightIcon className="size-5" />
+        </LinkPending>
       </Link>
     </div>
   );
