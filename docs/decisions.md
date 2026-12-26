@@ -2,6 +2,12 @@
 
 Kurz festgehalten, warum etwas so gebaut ist. Neueste Einträge oben.
 
+## 2026-12-26 · Ladezeit
+
+**Vercel-Funktionen in Dublin (`dub1`).** Die Supabase-Datenbank liegt in Irland (`eu-west-1`), Vercel rechnet ohne Angabe in Washington (`iad1`). Jede Abfrage lief dadurch über den Atlantik. Zieht die Datenbank um, muss `regions` in `vercel.json` mitziehen.
+
+**Ladeanzeige.** `loading.tsx` erscheint sofort nach dem Antippen. Bereiche mit Unterseiten haben eine eigene, sonst fehlt sie beim Wechsel innerhalb des Bereichs. Beim Blättern (nur `?woche=` ändert sich) greift `loading.tsx` nicht, dort zeigt der Pfeil einen Kreis (`LinkPending`).
+
 ## 2026-12-21 · Phase 6: Historie, Statistik, Benachrichtigungen, PWA
 
 **Keine Datenbankänderung nötig.** `training_attendance`, `announcements`, `notifications`, `push_subscriptions` und `training_suggestions` gibt es seit Phase 1.
