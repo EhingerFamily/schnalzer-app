@@ -7,23 +7,28 @@ export function PageHeader({
   title,
   subtitle,
   back,
+  nav,
   action,
 }: {
   title: string;
   subtitle?: ReactNode;
   back?: { href: string; label: string };
+  /** Rechts neben dem Zurück-Link, z. B. Pfeile zum Blättern */
+  nav?: ReactNode;
   action?: ReactNode;
 }) {
   return (
     <header className="mb-5">
-      {back ? (
-        <Link
-          href={back.href}
-          className="-ml-1 mb-2 inline-flex min-h-10 items-center gap-1 text-[15px] text-forest-ink"
-        >
-          <ChevronLeftIcon className="size-5" />
-          {back.label}
-        </Link>
+      {back || nav ? (
+        <div className="mb-2 flex items-center justify-between gap-3">
+          {back ? (
+            <Link href={back.href} className="-ml-1 inline-flex min-h-10 items-center gap-1 text-[15px] text-forest-ink">
+              <ChevronLeftIcon className="size-5" />
+              {back.label}
+            </Link>
+          ) : null}
+          {nav}
+        </div>
       ) : null}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
