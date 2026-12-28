@@ -33,7 +33,8 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(fetch(request).catch(() => caches.match(request).then((r) => r ?? Response.error())));
     return;
   }
-  if (request.mode !== "navigate") return;
+  // Kalenderdateien direkt laden
+  if (request.mode !== "navigate" || new URL(request.url).pathname.startsWith("/api/")) return;
   event.respondWith(
     fetch(request).catch(async () => {
       const cache = await caches.open(CACHE);

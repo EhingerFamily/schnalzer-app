@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AddToCalendar } from "@/components/add-to-calendar";
 import { CoachBadge, dayLabel, STATUS_LABEL, timeRange } from "@/components/training";
 import { Badge, Card, Notice, PageHeader } from "@/components/ui";
+import { getAppUrl } from "@/lib/app-url";
 import { getActiveMembers, getAvailabilityRows } from "@/lib/availability/queries";
 import { canManageTrainings, requireMember } from "@/lib/auth";
+import { googleCalendarUrl, icsPath, outlookAppUrl } from "@/lib/calendar";
 import { evaluateTraining } from "@/lib/scheduling";
 import { getTraining } from "@/lib/scheduling/queries";
 import { defaultAttendance } from "@/lib/stats";
@@ -42,6 +45,7 @@ export default async function TrainingPage({ params, searchParams }: PageProps<"
   const schnalzer = members.filter((m) => m.memberType === "schnalzer");
   const coaches = members.filter((m) => m.memberType === "coach");
   const manager = canManageTrainings(me);
+  const calendarEntry = { ...training, url: `${await getAppUrl()}/trainings/${training.id}` };
   const started = training.start.getTime() <= nowMs();
 
   // Anwesenheit: aktive Mitglieder plus alle, die schon erfasst wurden
@@ -89,6 +93,16 @@ export default async function TrainingPage({ params, searchParams }: PageProps<"
           ) : null}
           {training.notes ? <p className="mt-3 whitespace-pre-line text-[15px]">{training.notes}</p> : null}
         </Card>
+
+        {training.status === "confirmed" && !started ? (
+          <Card title="In meinen Kalender">
+            <AddToCalendar
+              google={googleCalendarUrl(calendarEntry)}
+              outlookApp={outlookAppUrl(calendarEntry)}
+              ics={icsPath(training.id)}
+            />
+          </Card>
+        ) : null}
 
         {attendance.length > 0 ? (
           <Card
