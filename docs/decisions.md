@@ -2,6 +2,12 @@
 
 Kurz festgehalten, warum etwas so gebaut ist. Neueste Einträge oben.
 
+## 2026-12-28 · Anzeige immer aktuell
+
+**„Mit Coach“ geplanter Trainings wird live berechnet.** `trainings.with_coach` hielt nur den Stand beim Bestätigen fest. Trug der Coach seine Zeiten später ein, stand in Listen weiter „ohne Coach“, während die Trainingsseite darunter „kann“ zeigte. Jetzt rechnen alle Stellen aus der aktuellen Verfügbarkeit (`lib/scheduling/coach.ts`), auch die Coach-Wochenregel und die Erinnerung. Der gespeicherte Wert gilt erst ab dem Abschließen und wird dabei aktualisiert.
+
+**Auffrischen beim Zurückkommen.** Die Daten kommen immer frisch vom Server, aber eine offene Seite blieb stehen, bis man sie neu öffnete. `RefreshOnReturn` lädt sie neu, wenn die App wieder in den Vordergrund kommt oder man zurückwischt. Ausnahme: „Tag eintragen“, damit angefangene Eingaben nicht mit einem neuen Stand vermischt werden.
+
 ## 2026-12-28 · Training in den eigenen Kalender
 
 **Drei Knöpfe auf der Trainingsseite**, solange ein bestätigtes Training noch nicht begonnen hat. Google: vorausgefüllter Link. Apple: Kalenderdatei (.ics). Outlook: am Handy die Outlook-App (`ms-outlook://events/new`), weil die Outlook-Weblinks dort nicht zuverlässig aufgehen, am Computer die Kalenderdatei.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { AvailabilityRow, MemberInfo } from "@/lib/availability";
 import { formatVienna, viennaToUtc } from "@/lib/time";
-import { evaluateTraining, planWeek, scoreCandidate, sortForDisplay, startTimesOfDay, type SchedulingInput } from ".";
+import { applyCurrentCoach, evaluateTraining, planWeek, scoreCandidate, sortForDisplay, startTimesOfDay, type SchedulingInput } from ".";
 
 // Woche 4.–10. Jänner 2027 (Mo–So)
 const MONDAY = "2027-01-04";
@@ -283,5 +283,34 @@ describe("startTimesOfDay", () => {
     const t = startTimesOfDay(settings);
     expect(t[0]).toBe("08:00");
     expect(t[t.length - 1]).toBe("20:30");
+  });
+});
+
+describe("Coach bei schon geplanten Trainings", () => {
+  const training = (withCoach: boolean, status = "confirmed") => ({
+    start: at("2027-01-09", "07:45"),
+    end: at("2027-01-09", "09:15"),
+    withCoach,
+    status,
+  });
+
+  it("trägt der Coach seine Zeit nach dem Bestätigen ein, zählt er", () => {
+    expect(applyCurrentCoach([training(false)], [row("c", "2027-01-09", "07:30", "12:00")])[0].withCoach).toBe(true);
+  });
+
+  it("kann der Coach nicht mehr oder nur einen Teil der Zeit, zählt er nicht", () => {
+    expect(applyCurrentCoach([training(true)], [])[0].withCoach).toBe(false);
+    expect(applyCurrentCoach([training(true)], [row("c", "2027-01-09", "08:00", "12:00")])[0].withCoach).toBe(false);
+    expect(applyCurrentCoach([training(true)], [row("c", "2027-01-09", "07:00", "12:00", "unavailable")])[0].withCoach).toBe(false);
+  });
+
+  it("zwei Coaches ergänzen sich nicht zu einem", () => {
+    const rows = [row("c", "2027-01-09", "07:30", "08:30"), row("c2", "2027-01-09", "08:30", "10:00")];
+    expect(applyCurrentCoach([training(true)], rows)[0].withCoach).toBe(false);
+  });
+
+  it("abgeschlossene und abgesagte Trainings bleiben, wie sie gespeichert sind", () => {
+    const list = [training(true, "completed"), training(false, "cancelled")];
+    expect(applyCurrentCoach(list, [row("c", "2027-01-09", "07:30", "12:00")]).map((t) => t.withCoach)).toEqual([true, false]);
   });
 });

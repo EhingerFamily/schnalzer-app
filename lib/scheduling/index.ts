@@ -141,6 +141,26 @@ export function evaluateTraining(start: Date, durationMin: number, members: Memb
   return evaluateStart(start, durationMin, members, windowsByMember(rows, members));
 }
 
+/**
+ * „Mit Coach“ geplanter Trainings aus der aktuellen Verfügbarkeit der Coaches.
+ * Der beim Bestätigen gespeicherte Wert wäre veraltet, sobald ein Coach seine
+ * Zeiten danach ändert. Abgeschlossene und abgesagte Trainings bleiben, wie
+ * sie gespeichert sind.
+ */
+export function applyCurrentCoach<T extends BlockedTraining & { status: string }>(
+  trainings: T[],
+  coachRows: Pick<AvailabilityRow, "profileId" | "start" | "end" | "status">[],
+): T[] {
+  const byCoach = new Map<string, Interval[]>();
+  for (const r of coachRows) {
+    if (r.status === "available") byCoach.set(r.profileId, [...(byCoach.get(r.profileId) ?? []), r]);
+  }
+  const windows = [...byCoach.values()].map(mergeIntervals);
+  return trainings.map((t) =>
+    t.status === "confirmed" ? { ...t, withCoach: windows.some((w) => covers(w, t.start, t.end)) } : t,
+  );
+}
+
 /** Alle Startzeiten eines Tages im Raster, bei denen das Training vor latestEnd endet */
 export function startTimesOfDay(settings: SchedulingSettings): string[] {
   const out: string[] = [];

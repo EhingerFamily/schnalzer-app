@@ -1,5 +1,6 @@
 import "server-only";
 import { parseRange } from "@/lib/data";
+import { withCurrentCoach } from "@/lib/scheduling/coach";
 import { createClient, type Db } from "@/lib/supabase/server";
 import { seasonDates, seasonStartYearFor, type IsoDate } from "@/lib/season";
 import { addDays, todayInVienna, viennaToUtc } from "@/lib/time";
@@ -125,7 +126,15 @@ export async function getCalendarItems(fromDate: string, toDate: string) {
   ]);
   return {
     events: (events.data ?? []).map((e) => ({ id: e.id, type: e.type, title: e.title, allDay: e.all_day, ...parseRange(e.period) })),
-    trainings: (trainings.data ?? []).map((t) => ({ id: t.id, withCoach: t.with_coach, status: t.status, ...parseRange(t.period) })),
+    trainings: await withCurrentCoach(
+      (trainings.data ?? []).map((t) => ({
+        id: t.id as string,
+        withCoach: t.with_coach as boolean,
+        status: t.status as string,
+        ...parseRange(t.period),
+      })),
+      supabase,
+    ),
   };
 }
 

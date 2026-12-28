@@ -13,11 +13,11 @@ import {
   type PlanningWeek,
   type WeekStatus,
 } from "@/lib/dashboard";
-import { getAnnouncements, getNextTraining, getUpcomingEvents } from "@/lib/data";
+import { getAnnouncements, getUpcomingEvents } from "@/lib/data";
 import { listMembers } from "@/lib/members";
 import { SuggestionLine } from "@/components/training";
 import { sortForDisplay, type WeekPlan } from "@/lib/scheduling";
-import { getWeekPlans } from "@/lib/scheduling/queries";
+import { getNextTraining, getWeekPlans } from "@/lib/scheduling/queries";
 import { getActiveMembers } from "@/lib/availability/queries";
 import { relativeDays, seasonDates, seasonStartYearFor, type IsoDate } from "@/lib/season";
 import { addDays, formatDay, formatVienna, todayInVienna } from "@/lib/time";
@@ -145,7 +145,7 @@ export default async function DashboardPage() {
               <p className="text-xl font-semibold">{jaenner(formatVienna(nextTraining.start, "EEEE, d. MMMM"))}</p>
               <p className="mt-1 text-[15px] text-muted">
                 {formatVienna(nextTraining.start, "HH:mm")}–{formatVienna(nextTraining.end, "HH:mm")} Uhr
-                {nextTraining.with_coach ? " · mit Coach" : " · ohne Coach"}
+                {nextTraining.withCoach ? " · mit Coach" : " · ohne Coach"}
               </p>
             </Link>
           ) : (

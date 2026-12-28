@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { trainingReminderMessage } from "@/lib/notifications";
 import { notify } from "@/lib/notifications/send";
+import { withCurrentCoach } from "@/lib/scheduling/coach";
 import { createAdminClient } from "@/lib/supabase/admin";
+import type { Db } from "@/lib/supabase/server";
 
 /**
  * Erinnerung 30 Minuten vor dem Training, an alle aktiven Mitglieder.
@@ -32,13 +34,23 @@ export async function POST() {
   }
 
   const now = new Date();
-  for (const t of (data ?? []) as DueTraining[]) {
-    const start = new Date(t.starts_at);
+  const due = await withCurrentCoach(
+    ((data ?? []) as DueTraining[]).map((t) => ({
+      id: t.id,
+      start: new Date(t.starts_at),
+      end: new Date(t.ends_at),
+      location: t.location,
+      withCoach: t.with_coach,
+      status: "confirmed",
+    })),
+    db as unknown as Db,
+  );
+  for (const t of due) {
     const result = await notify(
       "all",
-      trainingReminderMessage({ id: t.id, start, end: new Date(t.ends_at), withCoach: t.with_coach, location: t.location }, now),
+      trainingReminderMessage(t, now),
       // Nach Trainingsbeginn braucht die Erinnerung niemand mehr
-      { ttlSeconds: Math.max(60, Math.round((start.getTime() - now.getTime()) / 1000)) },
+      { ttlSeconds: Math.max(60, Math.round((t.start.getTime() - now.getTime()) / 1000)) },
     );
     console.log("Trainingserinnerung:", t.id, JSON.stringify(result));
   }
