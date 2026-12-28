@@ -3,6 +3,7 @@ import { getActiveMembers, getAvailabilityRows } from "@/lib/availability/querie
 import { parseRange } from "@/lib/data";
 import { createClient, type Db } from "@/lib/supabase/server";
 import { addDays, viennaToUtc } from "@/lib/time";
+import { withCurrentCoach } from "./coach";
 import { planWeek, type SchedulingSettings, type WeekPlan } from ".";
 
 /**
@@ -80,13 +81,27 @@ export async function getTrainings(fromDate: string, toDate: string, db?: Db): P
     .overlaps("period", `[${from},${to})`)
     .order("period", { ascending: true });
   if (error) console.error("Trainings lesen fehlgeschlagen:", error.code, error.message);
-  return (data ?? []).map(toTraining);
+  return withCurrentCoach((data ?? []).map(toTraining), supabase);
+}
+
+/** Das laufende oder nächste geplante Training */
+export async function getNextTraining(): Promise<TrainingRow | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("trainings")
+    .select(TRAINING_COLUMNS)
+    .eq("status", "confirmed")
+    .order("period", { ascending: true });
+  if (error) console.error("Nächstes Training lesen fehlgeschlagen:", error.code, error.message);
+  const now = new Date();
+  const next = (data ?? []).map(toTraining).find((t) => t.end > now);
+  return next ? (await withCurrentCoach([next], supabase))[0] : null;
 }
 
 export async function getTraining(id: string): Promise<TrainingRow | null> {
   const supabase = await createClient();
   const { data } = await supabase.from("trainings").select(TRAINING_COLUMNS).eq("id", id).maybeSingle();
-  return data ? toTraining(data) : null;
+  return data ? (await withCurrentCoach([toTraining(data)], supabase))[0] : null;
 }
 
 /** Wochenpläne für mehrere aufeinanderfolgende Wochen (Montage aufsteigend) */

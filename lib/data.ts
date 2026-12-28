@@ -40,18 +40,6 @@ export async function getUpcomingEvents(limit = 5): Promise<EventRow[]> {
     .map(({ id, type, title, start, end, allDay, location }) => ({ id, type, title, start, end, allDay, location }));
 }
 
-export async function getNextTraining() {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("trainings")
-    .select("id, period, with_coach, location")
-    .eq("status", "confirmed")
-    .order("period", { ascending: true });
-  const now = new Date();
-  const next = (data ?? []).map((t) => ({ ...t, ...parseRange(t.period) })).find((t) => t.end > now);
-  return next ?? null;
-}
-
 export async function getAnnouncements(limit = 3) {
   const supabase = await createClient();
   const { data } = await supabase

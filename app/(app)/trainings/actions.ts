@@ -214,7 +214,11 @@ export async function saveAttendance(_prev: ActionState, formData: FormData): Pr
   if (error) return failure("Anwesenheit speichern", error);
 
   if (training.status === "confirmed") {
-    const { error: completeError } = await supabase.from("trainings").update({ status: "completed" }).eq("id", id);
+    // Ab jetzt gilt der gespeicherte Wert, deshalb den aktuellen Stand festhalten
+    const { error: completeError } = await supabase
+      .from("trainings")
+      .update({ status: "completed", with_coach: training.withCoach })
+      .eq("id", id);
     if (completeError) return failure("Abschließen", completeError);
     refresh();
     redirect(`/trainings/${id}?hinweis=abgeschlossen`);

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BottomNav, SideNav } from "@/components/app-nav";
 import { Emblem } from "@/components/emblem";
 import { NotificationBell } from "@/components/notification-bell";
+import { RefreshOnReturn } from "@/components/refresh-on-return";
 import { Avatar } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { logout } from "../(auth)/login/actions";
@@ -12,6 +13,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_1fr]">
+      <RefreshOnReturn />
       <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-line bg-surface px-3 py-5 lg:flex">
         <Link href="/dashboard" className="mb-6 flex items-center gap-3 px-2">
           <Emblem size="md" />
