@@ -5,7 +5,8 @@ import { getSupabaseEnv } from "./env";
 /**
  * Supabase-Verbindung mit dem Secret Key. Umgeht die Row Level Security
  * und darf Logins anlegen, Passwörter setzen und Konten sperren.
- * NUR in Server-Aktionen verwenden, die vorher requireAdmin() aufrufen.
+ * NUR in Server-Aktionen verwenden, die vorher requireAdmin() aufrufen, oder in
+ * Routen unter app/api, die selbst begrenzen, was sie lesen und schreiben.
  */
 export function createAdminClient() {
   const env = getSupabaseEnv();

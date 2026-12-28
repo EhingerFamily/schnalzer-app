@@ -2,6 +2,14 @@
 
 Kurz festgehalten, warum etwas so gebaut ist. Neueste Einträge oben.
 
+## 2026-12-28 · Training in den eigenen Kalender
+
+**Drei Knöpfe auf der Trainingsseite**, solange ein bestätigtes Training noch nicht begonnen hat. Google: vorausgefüllter Link. Apple: Kalenderdatei (.ics). Outlook: am Handy die Outlook-App (`ms-outlook://events/new`), weil die Outlook-Weblinks dort nicht zuverlässig aufgehen, am Computer die Kalenderdatei.
+
+**Kalenderdatei ohne Login.** In der installierten App am iPhone lassen sich Kalenderdateien nicht zuverlässig öffnen. Die App übergibt sie deshalb an Safari (`x-safari-https://`), das die Anmeldung der App nicht kennt. `/api/kalender/<id>/training.ics` ist darum öffentlich, zeigt aber nur Zeit und Ort bestätigter Trainings, und die Kennung ist zufällig und nicht erratbar.
+
+**Kein automatischer Abgleich.** Der Eintrag ist eine Kopie. Verschieben und Absagen meldet die App per Benachrichtigung, den Kalender passt jeder selbst an.
+
 ## 2026-12-26 · Erinnerung 30 Minuten vor dem Training
 
 **Anstoß aus Supabase statt Vercel.** Vercel Cron läuft im Hobby-Tarif nur einmal am Tag und nur auf die Stunde genau. Deshalb sieht `pg_cron` in der Datenbank jede Minute nach und ruft per `pg_net` nur dann `/api/cron/erinnerung` auf, wenn ein Training ansteht. Die Adresse der App steht im Zeitplan `training-erinnerung`; ändert sie sich, muss er angepasst werden.

@@ -2,8 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { getSupabaseEnv } from "./env";
 
-// /api/cron prüft selbst (CRON_SECRET), ein Login gibt es dort nicht
-const PUBLIC_PATHS = ["/login", "/einrichtung", "/abmelden", "/api/cron"];
+// /api/cron prüft selbst (CRON_SECRET), ein Login gibt es dort nicht.
+// /api/kalender liefert Zeit und Ort eines Trainings an Safari, das die Anmeldung der App nicht kennt.
+const PUBLIC_PATHS = ["/login", "/einrichtung", "/abmelden", "/api/cron", "/api/kalender"];
 
 /**
  * Läuft vor jeder Seite: erneuert die Login-Sitzung und schickt
